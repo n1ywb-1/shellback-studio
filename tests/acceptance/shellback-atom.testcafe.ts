@@ -33,6 +33,24 @@ const repeatFieldWidth = ClientFunction(() =>
       ?.getBoundingClientRect().width ?? 0,
   ),
 );
+const shortAtomOverflow = ClientFunction((value: string) => {
+  const atom = document.querySelector<HTMLElement>(
+    '[data-atom-id="repeat-count"]',
+  );
+  if (!atom) return null;
+  Object.assign(atom, { value });
+  return Promise.resolve(
+    (atom as { updateComplete?: Promise<boolean> }).updateComplete,
+  ).then(() => {
+    const button = atom.querySelector<HTMLButtonElement>('.atom-control');
+    if (!button) return null;
+    return {
+      clientWidth: button.clientWidth,
+      scrollWidth: button.scrollWidth,
+      text: button.innerText,
+    };
+  });
+});
 
 fixture('Shellback atom component')
   .page(applicationUrl)
@@ -124,8 +142,23 @@ test('ATOM-004 keeps the input anchored when validation appears', async t => {
     .eql(editWidth);
 });
 
+test('ATOM-005 short values leave room for the full text', async t => {
+  const one = await shortAtomOverflow('1');
+  await t
+    .expect(one?.text)
+    .eql('1')
+    .expect(one?.scrollWidth)
+    .lte(one?.clientWidth ?? 0);
+  const word = await shortAtomOverflow('dsaf');
+  await t
+    .expect(word?.text)
+    .eql('dsaf')
+    .expect(word?.scrollWidth)
+    .lte(word?.clientWidth ?? 0);
+});
+
 test.meta('requires', 'screenshots')(
-  'ATOM-005 visual states are captured for regression review',
+  'ATOM-006 visual states are captured for regression review',
   async t => {
     await t
       .resizeWindow(1440, 900)

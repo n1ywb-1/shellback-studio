@@ -181,7 +181,7 @@ export class ShellbackAtom extends LitElement {
   }
 
   private get fieldWidthCh(): number {
-    return Math.max(6, Math.min([...this.value].length + 2, 36));
+    return Math.max(7, Math.min([...this.value].length + 3, 36));
   }
 
   private dispatchAtomEvent<T>(name: string, detail: T): CustomEvent<T> {
