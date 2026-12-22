@@ -13,7 +13,8 @@
     "./shellback-ledger-bar.js": "./dist/src/shellback-ledger-bar.js",
     "./shellback-ledger-hunk.js": "./dist/src/shellback-ledger-hunk.js",
     "./shellback-ledger-row.js": "./dist/src/shellback-ledger-row.js",
-    "./shellback-studio.js": "./dist/src/shellback-studio.js"
+    "./shellback-studio.js": "./dist/src/shellback-studio.js",
+    "./theme-colors.css": "./theme-colors.css"
   },
   "scripts": {
     "analyze": "cem analyze --litelement",

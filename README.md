@@ -56,6 +56,30 @@ and `field` added to the detail. The row remains controlled and does not mutate
 the project. Atom drag starts are forwarded as
 `shellback-ledger-row-word-drag-start`.
 
+## Theme
+
+The demos load the [default light theme](./theme-colors.css), based on
+[Paul Tol's color schemes](https://sronpersonalpages.nl/~pault/). To use it in
+your app, import `shellback-studio/theme-colors.css` with your bundler, or serve
+the stylesheet and load it with a `<link rel="stylesheet">`. Components retain
+their built-in color fallbacks if you omit the stylesheet.
+
+The `shellback-theme` cascade layer keeps the defaults below ordinary,
+unlayered app styles. To customize a region, set semantic
+`--shellback-color-*` properties on its container; child components inherit
+them, including across shadow roots. For example:
+
+```css
+.lesson-editor {
+  --shellback-color-selection: #eeeebb;
+  --shellback-color-selection-border: #775500;
+}
+```
+
+Set `data-shellback-theme="default"` on a nested container to restore the
+default tokens there. Keep focus outlines, status labels, and other non-color
+cues when overriding colors, and verify contrast on the actual backgrounds.
+
 ## Live demo
 
 Install dependencies and start the local preview:

@@ -6,7 +6,11 @@ export class ShellbackStudio extends LitElement {
     :host {
       display: block;
       padding: 25px;
-      color: var(--shellback-studio-text-color, #000);
+      color: var(
+        --shellback-studio-text-color,
+        var(--shellback-color-ink, #000)
+      );
+      background: var(--shellback-color-canvas, transparent);
     }
   `;
 

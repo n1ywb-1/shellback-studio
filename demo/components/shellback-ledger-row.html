@@ -7,6 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Shellback Ledger Row component demo</title>
+    <link rel="stylesheet" href="../../theme-colors.css" />
     <style>
       :root {
         color-scheme: light;
@@ -18,8 +19,8 @@
           BlinkMacSystemFont,
           'Segoe UI',
           sans-serif;
-        color: #231f1b;
-        background: #e9e2d2;
+        color: var(--shellback-color-ink);
+        background: var(--shellback-color-surface-muted);
       }
 
       * {
@@ -30,8 +31,12 @@
         min-height: 100vh;
         margin: 0;
         background:
-          radial-gradient(circle at top left, #fffdf7 0, transparent 42rem),
-          #e9e2d2;
+          radial-gradient(
+            circle at top left,
+            var(--shellback-color-canvas) 0,
+            transparent 42rem
+          ),
+          var(--shellback-color-surface-muted);
       }
 
       main {
@@ -42,7 +47,7 @@
 
       .eyebrow {
         margin: 0 0 0.5rem;
-        color: #6e3b52;
+        color: var(--shellback-color-secondary);
         font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.14em;
@@ -61,7 +66,7 @@
       .lede {
         max-width: 50rem;
         margin: 1.25rem 0 2.5rem;
-        color: #594f46;
+        color: var(--shellback-color-ink-muted);
         font-size: 1.08rem;
         line-height: 1.65;
       }
@@ -74,10 +79,10 @@
       }
 
       .card {
-        border: 1px solid #b9aa91;
+        border: 1px solid var(--shellback-color-border-subtle);
         border-radius: 0.75rem;
-        background: rgba(251, 248, 241, 0.96);
-        box-shadow: 0 0.75rem 2.5rem rgba(67, 48, 32, 0.12);
+        background: var(--shellback-color-surface);
+        box-shadow: 0 0.75rem 2.5rem var(--shellback-color-shadow);
       }
 
       .ledger {
@@ -89,8 +94,8 @@
         justify-content: space-between;
         gap: 1rem;
         padding: 0.85rem 1rem;
-        border-bottom: 1px solid #cfc1ad;
-        color: #5d5146;
+        border-bottom: 1px solid var(--shellback-color-border-subtle);
+        color: var(--shellback-color-ink-muted);
         font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.08em;
@@ -111,8 +116,9 @@
         position: sticky;
         top: 1rem;
         padding: 1.25rem;
-        color: #fbf8f1;
-        background: #211d19;
+        color-scheme: dark;
+        color: var(--shellback-color-ink-inverse);
+        background: var(--shellback-color-surface-inverse);
       }
 
       .inspector h2 {
@@ -124,7 +130,7 @@
 
       .inspector p {
         margin: 0;
-        color: #d4cab9;
+        color: var(--shellback-color-ink-inverse-muted);
         font-size: 0.86rem;
         line-height: 1.5;
       }
@@ -146,11 +152,11 @@
         display: grid;
         min-height: 2.75rem;
         place-items: center;
-        border: 1px dashed #9b8a73;
+        border: 1px dashed var(--shellback-color-border-inverse);
         border-radius: 0.3rem;
         padding: 0.35rem;
-        color: #efe7d8;
-        background: #2c2722;
+        color: var(--shellback-color-ink-inverse);
+        background: var(--shellback-color-surface-inverse-muted);
         font-size: 0.7rem;
         line-height: 1.2;
         text-align: center;
@@ -159,22 +165,26 @@
       label {
         display: grid;
         gap: 0.3rem;
-        color: #e5dac9;
+        color: var(--shellback-color-ink-inverse-muted);
         font-size: 0.78rem;
       }
 
-      select,
-      button {
+      .controls :is(select, button) {
         min-height: 2.5rem;
-        border: 1px solid #bda78e;
+        border: 1px solid var(--shellback-color-border-inverse);
         border-radius: 0.35rem;
         padding: 0.5rem 0.65rem;
-        color: #fbf8f1;
-        background: #3f352c;
+        color: var(--shellback-color-ink-inverse);
+        background: var(--shellback-color-surface-inverse-muted);
         font: inherit;
+
+        &:focus-visible {
+          outline: 3px solid var(--shellback-color-focus-inverse);
+          outline-offset: 2px;
+        }
       }
 
-      button {
+      .controls button {
         cursor: pointer;
       }
 
@@ -182,9 +192,9 @@
         min-height: 3rem;
         margin: 1rem 0;
         padding: 0.75rem;
-        border: 1px solid #665d52;
+        border: 1px solid var(--shellback-color-border-inverse);
         border-radius: 0.4rem;
-        background: #171411;
+        background: var(--shellback-color-surface-inverse-muted);
         font:
           0.8rem/1.45 ui-monospace,
           SFMono-Regular,
@@ -196,7 +206,7 @@
         max-height: 20rem;
         margin: 1rem 0 0;
         overflow: auto;
-        color: #d8cfc0;
+        color: var(--shellback-color-ink-inverse-muted);
         font:
           0.72rem/1.55 ui-monospace,
           SFMono-Regular,

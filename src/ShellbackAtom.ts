@@ -25,7 +25,7 @@ const atomStyles = css`
     display: inline-flex;
     max-width: 100%;
     min-width: 0;
-    color: #231f1b;
+    color: var(--shellback-color-ink, #231f1b);
     font:
       500 1rem/1.25 ui-monospace,
       SFMono-Regular,
@@ -38,7 +38,7 @@ const atomStyles = css`
     display: inline-flex;
     max-width: 100%;
     min-width: 0;
-    color: #231f1b;
+    color: var(--shellback-color-ink, #231f1b);
     font:
       500 1rem/1.25 ui-monospace,
       SFMono-Regular,
@@ -54,11 +54,11 @@ const atomStyles = css`
     box-sizing: border-box;
     width: var(--atom-field-width, 8ch);
     max-width: 100%;
-    border: 1px solid #a98f70;
+    border: 1px solid var(--shellback-color-border, #a98f70);
     border-radius: 0.32rem;
     padding: 0.4rem 0.58rem;
     color: inherit;
-    background: #fffdf7;
+    background: var(--shellback-color-surface-raised, #fffdf7);
     font: inherit;
     line-height: 1.25;
   }
@@ -73,31 +73,31 @@ const atomStyles = css`
   }
 
   .atom-control:hover:not(:disabled) {
-    border-color: #6e3b52;
-    background: #fff8ea;
+    border-color: var(--shellback-color-primary, #6e3b52);
+    background: var(--shellback-color-hover, #fff8ea);
   }
 
   .atom-control:focus-visible,
   .atom-input:focus-visible {
-    outline: 3px solid #1f5c52;
+    outline: 3px solid var(--shellback-color-focus, #1f5c52);
     outline-offset: 2px;
   }
 
   .atom-control:disabled {
     border-style: dashed;
-    color: #756c60;
-    background: #eee7dc;
+    color: var(--shellback-color-disabled, #756c60);
+    background: var(--shellback-color-disabled-surface, #eee7dc);
     cursor: default;
   }
 
   .atom-input {
-    box-shadow: inset 0 0 0 1px #6e3b52;
+    box-shadow: inset 0 0 0 1px var(--shellback-color-primary, #6e3b52);
     text-align: center;
   }
 
   [aria-invalid='true'] {
-    border-color: #9e352e;
-    box-shadow: inset 0 0 0 1px #9e352e;
+    border-color: var(--shellback-color-danger, #9e352e);
+    box-shadow: inset 0 0 0 1px var(--shellback-color-danger, #9e352e);
   }
 
   .atom-shell {
@@ -122,7 +122,7 @@ const atomStyles = css`
     width: max-content;
     max-width: min(30rem, calc(100vw - 2rem));
     margin: 0;
-    color: #8a251f;
+    color: var(--shellback-color-danger, #8a251f);
     font:
       600 0.78rem/1.35 system-ui,
       sans-serif;

@@ -42,33 +42,34 @@ const rowStyles = css`
     grid-template-columns: 3.25rem minmax(0, 1fr);
     align-items: center;
     min-height: 3.5rem;
-    border-bottom: 1px solid #ddd1bf;
-    color: #231f1b;
-    background: #fbf8f1;
+    border-bottom: 1px solid var(--shellback-color-border-subtle, #ddd1bf);
+    color: var(--shellback-color-ink, #231f1b);
+    background: var(--shellback-color-canvas, #fbf8f1);
     outline: 0;
   }
 
   shellback-ledger-row:nth-child(even) {
-    background: #f2ece0;
+    background: var(--shellback-color-surface-muted, #f2ece0);
   }
 
   shellback-ledger-row:hover {
-    background: #fff8ea;
+    background: var(--shellback-color-hover, #fff8ea);
+  }
+
+  shellback-ledger-row[selected] {
+    background: var(--shellback-color-selection, #eef4ef);
+    box-shadow: inset 0 0 0 2px var(--shellback-color-selection-border, #1f5c52);
   }
 
   shellback-ledger-row:focus-visible {
     z-index: 2;
-    box-shadow: inset 0 0 0 3px #1f5c52;
-  }
-
-  shellback-ledger-row[selected] {
-    background: #eef4ef;
-    box-shadow: inset 0 0 0 2px #1f5c52;
+    outline: 3px solid var(--shellback-color-focus, #1f5c52);
+    outline-offset: -3px;
   }
 
   shellback-ledger-row[selected] .ledger-word {
-    border-color: #6e7f79;
-    background: #fffdf7;
+    border-color: var(--shellback-color-border, #6e7f79);
+    background: var(--shellback-color-surface-raised, #fffdf7);
   }
 
   .ledger-gutter {
@@ -80,10 +81,10 @@ const rowStyles = css`
     justify-content: end;
     box-sizing: border-box;
     border: 0;
-    border-right: 1px solid #d2c6b4;
+    border-right: 1px solid var(--shellback-color-border-subtle, #d2c6b4);
     padding: 0 0.65rem 0 0.35rem;
-    color: #756c60;
-    background: #e9e2d2;
+    color: var(--shellback-color-ink-muted, #756c60);
+    background: var(--shellback-color-surface-muted, #e9e2d2);
     font:
       0.7rem/1 ui-monospace,
       SFMono-Regular,
@@ -94,13 +95,14 @@ const rowStyles = css`
   }
 
   .ledger-gutter:focus-visible {
-    outline: 3px solid #1f5c52;
+    outline: 3px solid var(--shellback-color-focus, #1f5c52);
     outline-offset: -3px;
   }
 
   .ledger-gutter:disabled {
+    color: var(--shellback-color-disabled, GrayText);
+    background: var(--shellback-color-disabled-surface, #e9e2d2);
     cursor: default;
-    opacity: 0.45;
   }
 
   .row-expression {
@@ -116,23 +118,25 @@ const rowStyles = css`
   }
 
   shellback-ledger-row[data-word-target='compatible'] shellback-atom {
-    filter: drop-shadow(0 0 0.25rem #1f5c52);
+    filter: drop-shadow(0 0 0.25rem var(--shellback-color-drop-valid, #1f5c52));
   }
 
   shellback-ledger-row[data-word-target='incompatible'] shellback-atom {
-    filter: drop-shadow(0 0 0.25rem #9e352e);
+    filter: drop-shadow(
+      0 0 0.25rem var(--shellback-color-drop-invalid, #9e352e)
+    );
   }
 
   shellback-ledger-row[data-rail='procedure'] {
-    --rail-color: #6e3b52;
+    --rail-color: var(--shellback-color-procedure, #6e3b52);
   }
 
   shellback-ledger-row[data-rail='control'] {
-    --rail-color: #b4652a;
+    --rail-color: var(--shellback-color-control, #6e3b52);
   }
 
   shellback-ledger-row[data-rail='command'] {
-    --rail-color: #1f5c52;
+    --rail-color: var(--shellback-color-command, #6e3b52);
   }
 
   .keyword,
@@ -147,7 +151,7 @@ const rowStyles = css`
   }
 
   .keyword {
-    color: #6e3b52;
+    color: var(--rail-color, #6e3b52);
   }
 
   .ledger-word {
@@ -172,23 +176,23 @@ const rowStyles = css`
   }
 
   .ledger-word:focus-visible {
-    outline: 3px solid #1f5c52;
+    outline: 3px solid var(--shellback-color-focus, #1f5c52);
     outline-offset: 1px;
   }
 
   .ledger-word.keyword {
-    color: #6e3b52;
+    color: var(--rail-color, #6e3b52);
     font-weight: 700;
   }
 
   .ledger-word.suffix {
-    color: #756c60;
+    color: var(--shellback-color-ink-muted, #756c60);
     font-weight: 500;
   }
 
   .suffix,
   .punctuation {
-    color: #756c60;
+    color: var(--shellback-color-ink-muted, #756c60);
     font-weight: 500;
   }
 
@@ -200,12 +204,17 @@ const rowStyles = css`
     border: 1px solid currentColor;
     border-radius: 999px;
     padding: 0.1rem 0.4rem;
-    color: #9e352e;
-    background: #fffdf7;
+    color: var(--shellback-color-drop-invalid, #9e352e);
+    background: var(--shellback-color-danger-surface, #fffdf7);
     font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  shellback-ledger-row[data-word-target='compatible'] .word-target-label {
+    color: var(--shellback-color-drop-valid, #1f5c52);
+    background: var(--shellback-color-success-surface, #fffdf7);
   }
 
   @media (forced-colors: active) {

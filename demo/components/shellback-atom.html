@@ -7,6 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Shellback Atom component demo</title>
+    <link rel="stylesheet" href="../../theme-colors.css" />
     <style>
       :root {
         color-scheme: light;
@@ -18,8 +19,8 @@
           BlinkMacSystemFont,
           'Segoe UI',
           sans-serif;
-        color: #231f1b;
-        background: #e9e2d2;
+        color: var(--shellback-color-ink);
+        background: var(--shellback-color-surface-muted);
       }
 
       * {
@@ -30,8 +31,12 @@
         min-height: 100vh;
         margin: 0;
         background:
-          radial-gradient(circle at top left, #fffdf7 0, transparent 42rem),
-          #e9e2d2;
+          radial-gradient(
+            circle at top left,
+            var(--shellback-color-canvas) 0,
+            transparent 42rem
+          ),
+          var(--shellback-color-surface-muted);
       }
 
       main {
@@ -42,7 +47,7 @@
 
       .eyebrow {
         margin: 0 0 0.5rem;
-        color: #6e3b52;
+        color: var(--shellback-color-secondary);
         font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.14em;
@@ -61,7 +66,7 @@
       .lede {
         max-width: 47rem;
         margin: 1.25rem 0 2.5rem;
-        color: #594f46;
+        color: var(--shellback-color-ink-muted);
         font-size: 1.08rem;
         line-height: 1.65;
       }
@@ -74,10 +79,10 @@
       }
 
       .card {
-        border: 1px solid #b9aa91;
+        border: 1px solid var(--shellback-color-border-subtle);
         border-radius: 0.75rem;
-        background: rgba(251, 248, 241, 0.94);
-        box-shadow: 0 0.75rem 2.5rem rgba(67, 48, 32, 0.12);
+        background: var(--shellback-color-surface);
+        box-shadow: 0 0.75rem 2.5rem var(--shellback-color-shadow);
       }
 
       .examples {
@@ -96,11 +101,11 @@
       }
 
       .row:nth-child(even) {
-        background: #f2ece0;
+        background: var(--shellback-color-surface-muted);
       }
 
       .row + .row {
-        border-top: 1px solid #ddd1bf;
+        border-top: 1px solid var(--shellback-color-border-subtle);
       }
 
       .row h2 {
@@ -110,9 +115,9 @@
         text-transform: uppercase;
       }
 
-      .row p {
+      .row > div > p {
         margin: 0.35rem 0 0;
-        color: #756c60;
+        color: var(--shellback-color-ink-muted);
         font-size: 0.78rem;
         line-height: 1.35;
       }
@@ -126,8 +131,9 @@
         position: sticky;
         top: 1rem;
         padding: 1.25rem;
-        background: #211d19;
-        color: #fbf8f1;
+        color-scheme: dark;
+        background: var(--shellback-color-surface-inverse);
+        color: var(--shellback-color-ink-inverse);
       }
 
       .inspector h2 {
@@ -139,7 +145,7 @@
 
       .inspector p {
         margin: 0;
-        color: #d4cab9;
+        color: var(--shellback-color-ink-inverse-muted);
         font-size: 0.86rem;
         line-height: 1.5;
       }
@@ -148,10 +154,10 @@
         min-height: 3rem;
         margin: 1rem 0;
         padding: 0.75rem;
-        border: 1px solid #665d52;
+        border: 1px solid var(--shellback-color-border-inverse);
         border-radius: 0.4rem;
-        color: #fbf8f1;
-        background: #171411;
+        color: var(--shellback-color-ink-inverse);
+        background: var(--shellback-color-surface-inverse-muted);
         font:
           0.82rem/1.45 ui-monospace,
           SFMono-Regular,
@@ -168,24 +174,33 @@
 
       button.control {
         min-height: 2.5rem;
-        border: 1px solid #bda78e;
+        border: 1px solid var(--shellback-color-border-inverse);
         border-radius: 0.35rem;
         padding: 0.55rem 0.75rem;
-        color: #fbf8f1;
-        background: #3f352c;
+        color: var(--shellback-color-ink-inverse);
+        background: var(--shellback-color-surface-inverse-muted);
         font: inherit;
         cursor: pointer;
-      }
 
-      button.control:hover {
-        background: #55463a;
+        &:hover {
+          background: color-mix(
+            in oklab,
+            var(--shellback-color-ink-inverse) 14%,
+            var(--shellback-color-surface-inverse-muted)
+          );
+        }
+
+        &:focus-visible {
+          outline: 3px solid var(--shellback-color-focus-inverse);
+          outline-offset: 2px;
+        }
       }
 
       pre {
         max-height: 18rem;
         margin: 1rem 0 0;
         overflow: auto;
-        color: #d8cfc0;
+        color: var(--shellback-color-ink-inverse-muted);
         font:
           0.72rem/1.55 ui-monospace,
           SFMono-Regular,

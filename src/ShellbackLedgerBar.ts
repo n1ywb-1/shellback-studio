@@ -30,7 +30,7 @@ const barStyles = css`
     min-height: 2.75rem;
     border: 0;
     padding: 0;
-    color: var(--bar-color, #1f5c52);
+    color: var(--bar-color, var(--shellback-color-command, #1f5c52));
     background: transparent;
     cursor: grab;
     touch-action: none;
@@ -74,8 +74,8 @@ const barStyles = css`
     width: 1.1rem;
     min-height: 1.1rem;
     place-items: center;
-    color: #231f1b;
-    background: #fbf8f1;
+    color: var(--shellback-color-ink, #231f1b);
+    background: var(--shellback-color-canvas, #fbf8f1);
     font-size: 0.9rem;
     font-weight: 900;
     line-height: 1;
@@ -84,39 +84,41 @@ const barStyles = css`
 
   .bar-snap-label {
     position: absolute;
+    z-index: 3;
     top: 0.2rem;
     left: 2.2rem;
-    color: #231f1b;
-    background: #fbf8f1;
+    color: var(--shellback-color-ink, #231f1b);
+    background: var(--shellback-color-canvas, #fbf8f1);
     font:
       700 0.65rem/1.2 ui-monospace,
       SFMono-Regular,
       Consolas,
       monospace;
+    pointer-events: none;
     white-space: nowrap;
   }
 
   shellback-ledger-bar[rail='procedure'] {
-    --bar-color: #6e3b52;
+    --bar-color: var(--shellback-color-procedure, #6e3b52);
   }
 
   shellback-ledger-bar[rail='control'] {
-    --bar-color: #b4652a;
+    --bar-color: var(--shellback-color-control, #b4652a);
   }
 
   shellback-ledger-bar[selected] .bar-hit-target,
   .bar-hit-target:focus-visible {
-    outline: 2px dashed #231f1b;
+    outline: 2px dashed var(--shellback-color-focus, #231f1b);
     outline-offset: -2px;
   }
 
   shellback-ledger-bar[snap-state='valid'] .bar-hit-target {
-    outline: 2px dashed #1f5c52;
+    outline: 2px dashed var(--shellback-color-drop-valid, #1f5c52);
     outline-offset: -2px;
   }
 
   shellback-ledger-bar[snap-state='invalid'] .bar-hit-target {
-    outline: 3px double #9e352e;
+    outline: 3px double var(--shellback-color-drop-invalid, #9e352e);
     outline-offset: -3px;
   }
 

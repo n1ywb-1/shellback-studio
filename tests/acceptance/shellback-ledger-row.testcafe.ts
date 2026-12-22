@@ -266,22 +266,19 @@ const selectedWordBox = ClientFunction(() => {
 });
 const forwardGeometry = ClientFunction(() => {
   const row = document.querySelector('[data-demo-row="forward"]');
-  const elements = [
-    row?.querySelector<HTMLElement>('.ledger-word[data-word="move"]'),
-    row?.querySelector<HTMLElement>('shellback-atom .atom-control'),
-    row?.querySelector<HTMLElement>('.ledger-word[data-word="steps"]'),
-  ];
-  return elements.map(element => {
-    const rect = element?.getBoundingClientRect();
-    return rect
-      ? {
-          x: Math.round(rect.x),
-          y: Math.round(rect.y),
-          width: Math.round(rect.width),
-          height: Math.round(rect.height),
-        }
-      : null;
-  });
+  if (!row) return null;
+  const origin = row.getBoundingClientRect();
+  const geometry = [];
+  for (const element of row.querySelectorAll('.ledger-word, .atom-control')) {
+    const rect = element.getBoundingClientRect();
+    geometry.push({
+      x: Math.round(rect.x - origin.x),
+      y: Math.round(rect.y - origin.y),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+    });
+  }
+  return geometry;
 });
 const repeatBaseline = ClientFunction(() => {
   const row = document.querySelector('[data-demo-row="repeat"]');
@@ -504,13 +501,51 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
 });
 
 test('ROW-011 selection does not move words or atoms', async t => {
+  const forward = Selector('[data-demo-row="forward"]');
   const before = await forwardGeometry();
-  await t.click(Selector('[data-demo-row="forward"]'), {
-    offsetX: 500,
-    offsetY: 40,
+  await t
+    .expect(before?.length)
+    .eql(3)
+    .click(forward, { offsetX: 500, offsetY: 40 })
+    .expect(forward.getAttribute('aria-selected'))
+    .eql('true')
+    .expect(forwardGeometry())
+    .eql(before);
+});
+
+test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
+  const definitionWord = definitionRow.find('.ledger-word.keyword');
+  const repeatWord = repeatRow.find('.ledger-word.keyword');
+  const forwardWord = Selector(
+    '[data-demo-row="forward"] .ledger-word.keyword',
+  );
+  const readonlyAtom = Selector('[data-demo-row="readonly"] .atom-control');
+  const overrideTheme = ClientFunction(() => {
+    const row = document.querySelector<HTMLElement>('[data-demo-row="repeat"]');
+    row?.style.setProperty('--shellback-color-selection', '#eeeebb');
+    row?.style.setProperty('--shellback-color-ink', '#004488');
   });
-  const after = await forwardGeometry();
-  await t.expect(after).eql(before);
+
+  await t
+    .expect(repeatRow.getStyleProperty('background-color'))
+    .eql('rgb(225, 237, 248)')
+    .expect(definitionWord.getStyleProperty('color'))
+    .eql('rgb(153, 51, 102)')
+    .expect(repeatWord.getStyleProperty('color'))
+    .eql('rgb(119, 85, 0)')
+    .expect(forwardWord.getStyleProperty('color'))
+    .eql('rgb(0, 102, 68)')
+    .expect(readonlyAtom.getStyleProperty('border-top-style'))
+    .eql('dashed')
+    .expect(readonlyAtom.getStyleProperty('background-color'))
+    .eql('rgb(221, 221, 221)');
+
+  await overrideTheme();
+  await t
+    .expect(repeatRow.getStyleProperty('background-color'))
+    .eql('rgb(238, 238, 187)')
+    .expect(repeatAtomButton.getStyleProperty('color'))
+    .eql('rgb(0, 68, 136)');
 });
 
 test.meta('requires', 'screenshots')(
