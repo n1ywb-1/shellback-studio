@@ -1,8 +1,19 @@
 import { ClientFunction } from 'testcafe';
 
-export const applicationUrl =
-  process.env.TESTCAFE_APP_URL ??
-  'http://127.0.0.1:8080/demo/components/shellback-atom.html';
+export function componentUrl(name: string): string {
+  const supplied = process.env.TESTCAFE_APP_URL;
+  if (!supplied) {
+    return `http://127.0.0.1:8091/demo/components/${name}.html`;
+  }
+  const url = new URL(supplied);
+  url.pathname = `/demo/components/${name}.html`;
+  url.search = '';
+  url.hash = '';
+  return url.href;
+}
+
+export const applicationUrl = componentUrl('shellback-atom');
+export const ledgerRowApplicationUrl = componentUrl('shellback-ledger-row');
 
 export const atomDemoReady = ClientFunction(
   () =>

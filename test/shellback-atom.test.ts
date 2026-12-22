@@ -241,9 +241,9 @@ describe('ShellbackAtom', () => {
     expect(atom.querySelector('button')!.getAttribute('aria-invalid')).to.equal(
       'true',
     );
-    expect(
-      atom.querySelector('[role="alert"]')!.textContent?.trim(),
-    ).to.equal('Repeat count must be positive.');
+    expect(atom.querySelector('[role="alert"]')!.textContent?.trim()).to.equal(
+      'Repeat count must be positive.',
+    );
   });
 
   it('renders read-only values without an editing path', async () => {
@@ -258,5 +258,37 @@ describe('ShellbackAtom', () => {
 
     expect(atom.querySelector('input')).to.equal(null);
     expect(atom.hasAttribute('editing')).to.equal(false);
+  });
+
+  it('emits a word drag intent after the pointer threshold', async () => {
+    const atom = await createAtom();
+    const drag = oneEvent(atom, 'shellback-atom-drag-start');
+    const button = atom.querySelector('button')!;
+
+    button.dispatchEvent(
+      new window.MouseEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+      }),
+    );
+    window.dispatchEvent(
+      new window.MouseEvent('pointermove', {
+        bubbles: true,
+        clientX: 18,
+        clientY: 18,
+      }),
+    );
+
+    const { detail } = (await drag) as CustomEvent;
+    expect(detail).to.deep.equal({
+      label: 'Repeat count',
+      kind: 'number',
+      value: '4',
+      clientX: 18,
+      clientY: 18,
+    });
+    window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true }));
   });
 });

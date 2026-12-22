@@ -1,0 +1,510 @@
+import { ClientFunction, Selector } from 'testcafe';
+import { ledgerRowApplicationUrl } from './testcafe-helpers.js';
+
+const demoReady = ClientFunction(
+  () =>
+    document.querySelector('main')?.getAttribute('data-ready') === 'true' &&
+    Boolean(customElements.get('shellback-ledger-row')),
+);
+const rows = Selector('shellback-ledger-row');
+const repeatRow = Selector('[data-demo-row="repeat"]');
+const repeatAtomButton = repeatRow.find('shellback-atom .atom-control');
+const repeatAtomInput = repeatRow.find('shellback-atom .atom-input');
+const definitionRow = Selector('[data-demo-row="definition"]');
+const status = Selector('#event-status');
+const inspector = Selector('#model-inspector');
+const triggerWordDrag = ClientFunction(() => {
+  const button = document.querySelector<HTMLButtonElement>(
+    '[data-demo-row="repeat"] shellback-atom .atom-control',
+  );
+  if (!button) return false;
+  button.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 7,
+      clientX: 100,
+      clientY: 100,
+      button: 0,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 7,
+      clientX: 112,
+      clientY: 112,
+      buttons: 1,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 7,
+      clientX: 112,
+      clientY: 112,
+    }),
+  );
+  return true;
+});
+const triggerStaticWordDrag = ClientFunction(() => {
+  const button = document.querySelector<HTMLButtonElement>(
+    '[data-demo-row="repeat"] .ledger-word[data-word="repeat"]',
+  );
+  if (!button) return false;
+  button.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 8,
+      clientX: 100,
+      clientY: 100,
+      button: 0,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 8,
+      clientX: 112,
+      clientY: 112,
+      buttons: 1,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 8,
+      clientX: 112,
+      clientY: 112,
+    }),
+  );
+  return true;
+});
+const triggerLineDrag = ClientFunction(() => {
+  const target = document.querySelector<HTMLButtonElement>(
+    '[data-demo-row="repeat"] .line-drag-target',
+  );
+  if (!target)
+    return {
+      ok: false,
+      downSeen: false,
+      disabled: true,
+      button: -2,
+      kind: '',
+      activeKind: '',
+    };
+  let downSeen = false;
+  let button = -2;
+  target.addEventListener(
+    'pointerdown',
+    event => {
+      downSeen = true;
+      button = (event as PointerEvent).button;
+    },
+    { once: true },
+  );
+  target.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 9,
+      clientX: 100,
+      clientY: 100,
+      button: 0,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 9,
+      clientX: 112,
+      clientY: 112,
+      buttons: 1,
+    }),
+  );
+  const activeKind =
+    target.closest('shellback-ledger-row')?.getAttribute('data-drag-kind') ??
+    '';
+  window.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 9,
+      clientX: 112,
+      clientY: 112,
+    }),
+  );
+  return {
+    ok: true,
+    downSeen,
+    disabled: target.disabled,
+    button,
+    kind: target.dataset.dragKind ?? '',
+    activeKind,
+  };
+});
+const triggerWholeRowDrag = ClientFunction(() => {
+  const row = document.querySelector<HTMLElement>('[data-demo-row="repeat"]');
+  if (!row) return false;
+  row.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 11,
+      clientX: 500,
+      clientY: 100,
+      button: 0,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 11,
+      clientX: 512,
+      clientY: 112,
+      buttons: 1,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 11,
+      clientX: 512,
+      clientY: 112,
+    }),
+  );
+  return true;
+});
+const chunkRailInfo = ClientFunction(() => {
+  const hunk = document.querySelector<HTMLElement>('[data-demo-hunk="repeat"]');
+  const hitTarget =
+    hunk?.shadowRoot?.querySelector<HTMLButtonElement>('.bar-hit-target');
+  return hitTarget
+    ? {
+        aria: hitTarget.getAttribute('aria-label'),
+        text: hitTarget.textContent,
+        width: Math.round(hitTarget.getBoundingClientRect().width),
+      }
+    : null;
+});
+const chunkSnapInfo = ClientFunction(() => {
+  const hunk = document.querySelector<HTMLElement>('[data-demo-hunk="repeat"]');
+  const label = hunk?.shadowRoot?.querySelector<HTMLElement>('.bar-snap-label');
+  return {
+    state: hunk?.getAttribute('snap-state'),
+    label: label?.textContent?.trim() ?? '',
+  };
+});
+const triggerChunkDrag = ClientFunction(() => {
+  const hunk = document.querySelector<HTMLElement>('[data-demo-hunk="repeat"]');
+  const target =
+    hunk?.shadowRoot?.querySelector<HTMLButtonElement>('.bar-hit-target');
+  if (!target) return false;
+  target.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: 10,
+      clientX: 80,
+      clientY: 100,
+      button: 0,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId: 10,
+      clientX: 92,
+      clientY: 112,
+      buttons: 1,
+    }),
+  );
+  window.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId: 10,
+      clientX: 92,
+      clientY: 112,
+    }),
+  );
+  return true;
+});
+const mobileTargetSizes = ClientFunction(() => {
+  const row = document.querySelector('[data-demo-row="repeat"]');
+  const atom = row?.querySelector<HTMLElement>('shellback-atom .atom-control');
+  const word = row?.querySelector<HTMLElement>('.ledger-word');
+  const line = row?.querySelector<HTMLElement>('.line-drag-target');
+  const hunk = document.querySelector('[data-demo-hunk="repeat"]');
+  const bar = hunk?.shadowRoot?.querySelector<HTMLElement>('.bar-hit-target');
+  return [atom, word, line, bar].map(element =>
+    element
+      ? {
+          width: Math.round(element.getBoundingClientRect().width),
+          height: Math.round(element.getBoundingClientRect().height),
+        }
+      : null,
+  );
+});
+const selectedWordBox = ClientFunction(() => {
+  const word = document.querySelector<HTMLElement>(
+    '[data-demo-row="repeat"] .ledger-word',
+  );
+  return word
+    ? {
+        style: getComputedStyle(word).borderTopStyle,
+        width: getComputedStyle(word).borderTopWidth,
+      }
+    : null;
+});
+const forwardGeometry = ClientFunction(() => {
+  const row = document.querySelector('[data-demo-row="forward"]');
+  const elements = [
+    row?.querySelector<HTMLElement>('.ledger-word[data-word="move"]'),
+    row?.querySelector<HTMLElement>('shellback-atom .atom-control'),
+    row?.querySelector<HTMLElement>('.ledger-word[data-word="steps"]'),
+  ];
+  return elements.map(element => {
+    const rect = element?.getBoundingClientRect();
+    return rect
+      ? {
+          x: Math.round(rect.x),
+          y: Math.round(rect.y),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        }
+      : null;
+  });
+});
+const repeatBaseline = ClientFunction(() => {
+  const row = document.querySelector('[data-demo-row="repeat"]');
+  const keyword = row?.querySelector<HTMLElement>('.keyword');
+  const atom = row?.querySelector<HTMLButtonElement>(
+    'shellback-atom .atom-control',
+  );
+  if (!keyword || !atom) return null;
+  const keywordRect = keyword.getBoundingClientRect();
+  const atomRect = atom.getBoundingClientRect();
+  return {
+    difference: Math.round(
+      keywordRect.top +
+        keywordRect.height / 2 -
+        (atomRect.top + atomRect.height / 2),
+    ),
+  };
+});
+
+fixture('Shellback ledger row component')
+  .page(ledgerRowApplicationUrl)
+  .beforeEach(async t => {
+    await t.expect(demoReady()).ok('Ledger row demo must be ready', {
+      timeout: 10000,
+    });
+  });
+
+test('ROW-001 renders semantic rows that embed controlled atoms', async t => {
+  await t
+    .expect(rows.count)
+    .eql(6)
+    .expect(repeatRow.getAttribute('role'))
+    .eql('treeitem')
+    .expect(repeatRow.getAttribute('aria-level'))
+    .eql('2')
+    .expect(repeatRow.getAttribute('aria-selected'))
+    .eql('true')
+    .expect(repeatAtomButton.innerText)
+    .eql('4')
+    .expect(rows.nth(5).find('shellback-atom button').hasAttribute('disabled'))
+    .ok();
+});
+
+test('ROW-002 forwards atom edits with node and field identity', async t => {
+  await t
+    .doubleClick(repeatAtomButton)
+    .selectText(repeatAtomInput)
+    .typeText(repeatAtomInput, '6')
+    .pressKey('enter')
+    .expect(repeatAtomButton.innerText)
+    .eql('6')
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-atom-commit')
+    .expect(status.textContent)
+    .contains('"nodeId":"repeat-1"')
+    .expect(status.textContent)
+    .contains('"field":"count"')
+    .expect(inspector.textContent)
+    .contains('"count": "6"');
+});
+
+test('ROW-003 projects the same rows and preserves selection', async t => {
+  await t
+    .click(Selector('#language'))
+    .click(Selector('#language option').withText('Logo'))
+    .expect(repeatRow.textContent)
+    .contains('repeat')
+    .click(definitionRow, { offsetX: 500, offsetY: 40 })
+    .expect(definitionRow.getAttribute('aria-selected'))
+    .eql('true')
+    .expect(repeatRow.getAttribute('aria-selected'))
+    .eql('false');
+});
+
+test('ROW-004 drags words instead of whole Ledger rows', async t => {
+  await t
+    .expect(repeatRow.find('.chunk-handle').count)
+    .eql(0)
+    .expect(triggerWordDrag())
+    .ok()
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-word-drag-start')
+    .expect(status.textContent)
+    .contains('"nodeId":"repeat-1"')
+    .expect(status.textContent)
+    .contains('"field":"count"');
+  await t
+    .expect(triggerStaticWordDrag())
+    .ok()
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-word-drag-start')
+    .expect(status.textContent)
+    .contains('"value":"repeat"')
+    .expect(triggerLineDrag())
+    .eql({
+      ok: true,
+      downSeen: true,
+      disabled: false,
+      button: 0,
+      kind: 'line',
+      activeKind: 'line',
+    })
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-line-drag-start')
+    .expect(status.textContent)
+    .contains('"nodeId":"repeat-1"')
+    .expect(triggerWholeRowDrag())
+    .ok()
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-line-drag-start');
+});
+
+test('ROW-005 exposes chunk and line drag cues without relying on color', async t => {
+  const repeatCue = repeatRow.find('.line-drag-target');
+  const forwardCue = Selector('[data-demo-row="forward"] .line-drag-target');
+  const chunk = await chunkRailInfo();
+  await t
+    .expect(repeatCue.getAttribute('data-drag-kind'))
+    .eql('line')
+    .expect(repeatCue.getAttribute('aria-label'))
+    .contains('line')
+    .expect(repeatCue.textContent)
+    .contains('↕')
+    .expect(chunk?.aria)
+    .contains('chunk')
+    .expect(chunk?.text)
+    .contains('↕')
+    .expect(chunk?.width)
+    .gte(44)
+    .expect(triggerChunkDrag())
+    .ok()
+    .expect(status.textContent)
+    .contains('shellback-ledger-hunk-chunk-drag-start')
+    .expect(forwardCue.getAttribute('data-drag-kind'))
+    .eql('line')
+    .expect(forwardCue.getAttribute('aria-label'))
+    .contains('line')
+    .expect(forwardCue.textContent)
+    .contains('↕');
+});
+
+test('ROW-006 previews compatible and incompatible word targets', async t => {
+  await t
+    .click(Selector('#word-target'))
+    .click(Selector('#word-target option').withText('Compatible word'))
+    .expect(repeatRow.getAttribute('data-word-target'))
+    .eql('compatible')
+    .click(Selector('#word-target'))
+    .click(Selector('#word-target option').withText('Incompatible word'))
+    .expect(repeatRow.getAttribute('data-word-target'))
+    .eql('incompatible');
+});
+
+test('ROW-007 previews valid and blocked chunk snapping', async t => {
+  await t
+    .click(Selector('#chunk-snap'))
+    .click(Selector('#chunk-snap option').withText('Valid snap'));
+  const valid = await chunkSnapInfo();
+  await t
+    .expect(valid.state)
+    .eql('valid')
+    .expect(valid.label)
+    .eql('snap here')
+    .click(Selector('#chunk-snap'))
+    .click(Selector('#chunk-snap option').withText('Blocked snap'));
+  const blocked = await chunkSnapInfo();
+  await t
+    .expect(blocked.state)
+    .eql('invalid')
+    .expect(blocked.label)
+    .eql('blocked');
+});
+
+test('ROW-008 centers atoms with their row text', async t => {
+  const baseline = await repeatBaseline();
+  await t.expect(baseline).ok().expect(baseline?.difference).eql(0);
+});
+
+test('ROW-009 provides mobile pointer targets for atoms, words, lines, and chunks', async t => {
+  await t.resizeWindow(390, 844);
+  const sizes = await mobileTargetSizes();
+  await t
+    .expect(sizes[0]?.width)
+    .gte(44)
+    .expect(sizes[0]?.height)
+    .gte(44)
+    .expect(sizes[1]?.width)
+    .gte(44)
+    .expect(sizes[1]?.height)
+    .gte(44)
+    .expect(sizes[2]?.width)
+    .gte(44)
+    .expect(sizes[2]?.height)
+    .gte(44)
+    .expect(sizes[3]?.width)
+    .gte(44)
+    .expect(sizes[3]?.height)
+    .gte(44);
+});
+
+test('ROW-010 selected rows box plain draggable words only', async t => {
+  const box = await selectedWordBox();
+  await t
+    .expect(box?.style)
+    .eql('solid')
+    .expect(box?.width)
+    .eql('1px')
+    .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
+    .eql('none');
+});
+
+test('ROW-011 selection does not move words or atoms', async t => {
+  const before = await forwardGeometry();
+  await t.click(Selector('[data-demo-row="forward"]'), {
+    offsetX: 500,
+    offsetY: 40,
+  });
+  const after = await forwardGeometry();
+  await t.expect(after).eql(before);
+});
+
+test.meta('requires', 'screenshots')(
+  'ROW-012 visual states are captured for regression review',
+  async t => {
+    await t
+      .resizeWindow(1440, 900)
+      .takeScreenshot('current/shellback-ledger-row/desktop-default.png')
+      .click(Selector('#word-target'))
+      .click(Selector('#word-target option').withText('Incompatible word'))
+      .takeScreenshot(
+        'current/shellback-ledger-row/desktop-incompatible-target.png',
+      )
+      .click(Selector('#chunk-snap'))
+      .click(Selector('#chunk-snap option').withText('Blocked snap'))
+      .takeScreenshot('current/shellback-ledger-row/desktop-chunk-snap.png')
+      .resizeWindow(390, 844)
+      .takeScreenshot('current/shellback-ledger-row/mobile-default.png');
+  },
+);

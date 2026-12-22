@@ -5,14 +5,15 @@
 Produce a working, reviewable Shellback Studio proof of concept as quickly as
 possible, before trying to finish the visual design on static mockups. The proof
 of concept is successful when a reviewer can load a real browser page, switch
-among the six language/render projections, edit values, drag and snap program
-chunks and atoms, see a single canonical project update in every projection, and
-undo or reset the changes.
+among the six language/render projections, edit values, drag complete blocks in
+Blocks mode, drag individual words in Ledger mode, see a single canonical
+project update in every projection, and undo or reset the changes.
 
 The proof of concept exists to test:
 
 - Overall look and feel against the existing 3 x 2 design.
-- The feel of chunk dragging, atom swapping, snapping, and invalid drops.
+- The feel of block/subtree dragging, Ledger word swapping, snapping, and
+  invalid drops.
 - Data binding between one canonical `ProjectDoc`, all projections, and the
   sidebar.
 - Whether the proposed mutation and history model is understandable in code
@@ -26,8 +27,12 @@ use a model or tutor, or provide production persistence.
 ## Approved technical direction
 
 - Ship an embeddable `<shellback-studio>` component and a standalone demo app.
-- Use TypeScript and Lit web components with semantic light-DOM HTML for the
-  editor surface. Do not introduce React, Canvas UI, or Blockly as a runtime.
+- Use TypeScript and Lit web components with semantic light-DOM HTML/CSS for the
+  editor surface, including both Ledger and Blocks rendering. CSS shapes,
+  borders, pseudo-elements, clipping, and real DOM controls form block hats,
+  notches, C-mouths, connections, and nesting.
+- Reserve SVG for the turtle graphics/output stage, not editor block structure.
+  Do not introduce React, Canvas UI, or Blockly as a runtime.
 - Keep one normalized, versioned `ProjectDoc` as the editable source of truth.
 - Project that model into SnapScript, Logo, and S-expressions and render each in
   Ledger and Blocks modes.
@@ -54,8 +59,9 @@ use a model or tutor, or provide production persistence.
   and Blocks rendering.
 - Mock `poly` and other small projects that exercise nesting, calls, literals,
   multiple roots, long labels, Unicode, and invalid mutation attempts.
-- Inline atom editing, atom swapping, whole-chunk moves, before/after/inside
-  snapping, invalid-drop rejection, focus retention, undo, redo, and reset.
+- Inline atom editing, Ledger word swapping, Blocks whole-block moves,
+  before/after/inside block snapping, invalid-drop rejection, focus retention,
+  undo, redo, and reset.
 - Property-based data binding, deterministic custom events, and a visible
   diagnostic view of the current model in preview pages.
 - Component unit tests, browser visual diffs, integration tests, full-app visual
@@ -111,11 +117,12 @@ are demonstrated in the standalone demo:
 - [ ] Switching language or render mode preserves selection and the underlying
       node IDs.
 - [ ] Changing an atom in one view updates the same atom in all other views.
-- [ ] A chunk drag moves the whole subtree and shows a ghost, valid before/after/
-      inside targets, and the final snap position.
+- [ ] A Blocks drag moves the whole block or subtree and shows a ghost, valid
+      before/after/inside targets, and the final snap position.
 - [ ] A self-drop or cycle-producing move is rejected visibly and leaves the
       model unchanged.
-- [ ] An atom drag previews compatible targets and swaps values atomically.
+- [ ] A Ledger word drag previews compatible word targets and swaps values
+      atomically without moving the surrounding row or subtree.
 - [ ] Double-click, `Enter`, keyboard edit completion, `Escape`, and blur produce
       a predictable inline-edit transaction and preserve focus.
 - [ ] The sidebar follows the selected node independently of the main projection
@@ -148,13 +155,13 @@ The canonical document is an immutable value with:
 The proof of concept intentionally supports a small, useful language surface.
 The initial fixtures cover:
 
-- `define poly size angle`.
+- `to poly of size with angle`.
 - `repeat 4`.
-- `forward size`.
-- `right 90`.
-- `set pen color`.
-- `poly 80 90`.
-- `say`.
+- `move size steps`.
+- `right 90 degrees`.
+- `pen down` and `pen up`.
+- `poly of 80 with 90`.
+- `say text ... end text`.
 - Literal text, numbers, identifiers, and one Unicode label.
 
 ### UI state
@@ -296,31 +303,36 @@ undoable, redoable, focused, and narrow layouts.
 
 **Responsibility**
 
-Renders a normalized tree as editorial ledger rows with line gutters, depth,
-nesting rails, open/close rows, and before/after/inside snap surfaces.
+Renders a normalized tree as nested Ledger hunks and rows. DOM nesting is the
+hierarchy: a hunk owns its connected bar and contains its rows and child hunks.
+Individual rows, words, and atoms retain independent drag intents.
 
 **Preview page**
 
 `demo/components/shellback-ledger-view.html` includes shallow, deep, long-name,
-Unicode, selected, dragging, valid-target, invalid-target, and reduced-motion
-fixtures in all three languages.
+Unicode, selected, word-dragging, compatible-target, incompatible-target, and
+reduced-motion fixtures in all three languages.
 
 **Acceptance criteria**
 
 - Every rendered row maps to one stable node ID and reports its depth and
   container role.
-- Alternating paper bands, indentation, line gutter, and semantic rails match the
-  approved tokens.
+- Alternating paper bands and line gutters remain stable while nested hunk DOM
+  provides indentation and connected rail geometry.
 - Long labels wrap or truncate by an explicit rule without obscuring the gutter,
   handle, focus ring, or target markers.
 - Hovering/focusing/changing selection does not reorder rows or shift line
   numbers.
-- Before/after/inside classes are derived from validated drop candidates rather
-  than raw pointer position alone.
+- Word target classes are derived from validated compatible-slot candidates
+  rather than raw pointer position alone.
+- A Ledger hunk bar is a semantic ≥44px chunk target with cap, foot, symbol,
+  label, focus, and valid/invalid snap state. It is not color-only.
+- A whole Ledger row can emit a single-line drag; descendant rows do not move
+  with it.
 - Unit tests cover flattening, closing rows, depth, selection, and target
   attributes for the three languages.
-- Visual diffs cover all three languages, deep nesting, focus, dragging ghost,
-  valid targets, invalid targets, and mobile width.
+- Visual diffs cover all three languages, deep nesting, focus, word ghost,
+  compatible targets, incompatible targets, and mobile width.
 
 ### `<shellback-blocks-view>`
 
@@ -377,6 +389,77 @@ read-only states.
   focus, read-only, and compatibility states.
 - Visual diffs cover display, focus, editing, compatible target, incompatible
   target, invalid value, and narrow width.
+
+### `<shellback-ledger-hunk>`
+
+**Responsibility**
+
+Represents one nested Ledger scope and owns its connected `<shellback-ledger-bar>`.
+The light DOM child structure is the canonical visual hierarchy: the hunk
+contains its header row, child rows, and nested child hunks.
+
+**Preview page**
+
+`demo/components/shellback-ledger-row.html` demonstrates nested procedure and
+repeat hunks using actual nested DOM.
+
+**Acceptance criteria**
+
+- The hunk is a semantic group with one bar for the complete connected scope.
+- The bar emits chunk drag events up; node ID, label, rail, selected, snap state,
+  and read-only flow down as properties.
+- The bar hit target is at least 44px wide and exposes text/symbol/safe-shape
+  feedback in addition to color.
+- Nested hunks compose from DOM structure rather than absolute overlay
+  bookkeeping.
+- Valid and invalid snapping have non-color labels and different outline shapes.
+
+### `<shellback-ledger-bar>`
+
+**Responsibility**
+
+Renders the full-height connected rail, cap, foot, `↕` cue, ≥44px hit target,
+and snap state for one hunk. It has no knowledge of row layout or model trees.
+
+**Acceptance criteria**
+
+- Emits `shellback-ledger-bar-chunk-drag-start`.
+- Keyboard and pointer/touch activation produce the same intent.
+- Read-only state disables the drag path.
+- Uses native button semantics and exposes a speakable chunk label.
+
+### `<shellback-ledger-row>`
+
+**Responsibility**
+
+Represents one canonical node as a Ledger `treeitem`. It is the direct parent of
+`<shellback-atom>`, owns row-level semantics and presentation, and translates
+atom events into node/field-scoped row events.
+
+**Preview page**
+
+`demo/components/shellback-ledger-row.html` shows definition, repeat, command,
+call, Unicode, selected, nested, read-only, word-dragging, compatible targets,
+incompatible targets, and all three language projections.
+
+**Acceptance criteria**
+
+- The custom element itself is a focusable `treeitem` with `aria-level`,
+  `aria-selected`, `aria-posinset`, and a speakable name.
+- It renders line number, expression, a right-margin line target, and one or more
+  `<shellback-atom>` word/value elements from controlled node data. It owns no
+  ancestry rail.
+- Atom commits are forwarded once with node ID and field identity; the row
+  never mutates the canonical model.
+- Row selection, keyboard focus, read-only state, language projection, atom word
+  dragging, and compatible/incompatible target state are observable and
+  host-controlled.
+- The entire row and its right-margin cue can start a single-line move. The
+  row never emits a chunk move; the owning hunk bar does.
+- Unit tests cover semantic attributes, atom forwarding, selection, read-only
+  propagation, nesting, and drop state.
+- Visual diffs cover desktop, incompatible word target, nested rows, Unicode,
+  selected, focused, stable selection geometry, and mobile scroll states.
 
 ### `<shellback-drag-overlay>`
 
@@ -507,15 +590,23 @@ category.
 
 ## Dragging and snapping model
 
-Dragging is a store transaction preview, not a direct DOM rearrangement.
+Dragging is a store transaction preview, not a direct DOM rearrangement. Its
+meaning depends on render mode:
+
+- **Blocks mode:** complete blocks/subtrees move and snap before, after, or
+  inside valid block containers, like Snap!/Blockly-style construction.
+- **Ledger mode:** individual words/atoms move between compatible slots, a whole
+  row moves as one line, and a connected hunk bar moves that hunk and its
+  descendants as a chunk.
 
 ### Chunk drag
 
-- Starts from a dedicated handle or container keyword after the pointer threshold
-  is crossed.
+- In Blocks mode, starts from a block/handle after the pointer threshold.
+- In Ledger mode, starts from the owning `<shellback-ledger-hunk>`'s full-height
+  bar. Nested hunk DOM defines the exact subtree ownership.
 - Carries the node ID, immutable subtree IDs, pointer origin, and projected ghost
   label.
-- Computes `before`, `after`, or `inside` candidates from semantic row/block
+- Computes `before`, `after`, or `inside` candidates from semantic block/hunk
   geometry.
 - Rejects descendants, unknown IDs, non-container `inside` targets, and no-op
   positions.
@@ -525,18 +616,27 @@ Dragging is a store transaction preview, not a direct DOM rearrangement.
 
 ### Atom drag
 
-- Starts from `<shellback-atom>` after the pointer threshold is crossed.
+- Starts from `<shellback-atom>` after the pointer threshold is crossed in Ledger
+  mode.
+- Carries the node ID, field ID, word kind, current value, and pointer origin.
 - Only exposes targets with compatible slot kinds.
 - Sends one `swap_atoms` patch on a valid drop.
 - Does not allow partial swaps or stale target IDs.
 
+### Ledger line drag
+
+- Starts from any non-interactive area of the Ledger row or its right-margin
+  44px cue.
+- Carries only that statement ID, not its nested descendants.
+- Snaps line ordering while preserving DOM hunk ownership.
+
 ### Pointer, touch, and keyboard parity
 
-- Pointer and touch use the same intent and hit-test types.
+- Pointer and touch use the same mode-specific intent and hit-test types.
 - A keyboard cut/move/drop design is represented in the store test suite before
   the POC is accepted, even if the UI starts with simpler keyboard equivalents
   such as select, move before, move after, and move inside actions.
-- Focus returns to the moved atom/chunk or the nearest surviving ancestor after
+- Focus returns to the moved atom/block or the nearest surviving ancestor after
   rerender.
 
 ## Preview and mock-data requirements
@@ -610,8 +710,8 @@ Browser integration tests cover combinations that cross component boundaries:
 2. Switch projection; selection and inline editor state survive by node ID.
 3. Commit an edit; assert the event, sidebar, all six projections, and history
    revision update together.
-4. Perform a chunk move in Ledger, then verify its structure in Blocks.
-5. Perform an atom swap in Blocks, then verify its values in Ledger.
+4. Perform a Blocks chunk move, then verify its structure in Ledger.
+5. Perform a Ledger atom swap, then verify its values in Blocks.
 6. Reject a self-drop/cycle and assert model, revision, focus, and history do not
    change.
 7. Trigger undo/redo and verify all views return to exact canonical fixtures.
@@ -658,8 +758,9 @@ The final acceptance test runs only against the assembled standalone demo:
 2. Select SnapScript Ledger and edit a repeat count.
 3. Verify the new value in SnapScript, Logo, and S-expression projections.
 4. Switch to Ledger/Blocks and preserve selection.
-5. Move a repeat subtree before, after, and inside valid targets.
-6. Attempt a descendant/self drop and confirm the explicit rejection message.
+5. In Blocks mode, move a repeat subtree before, after, and inside valid targets.
+6. Attempt a descendant/self block drop and confirm the explicit rejection
+   message.
 7. Swap two compatible atoms and attempt one incompatible swap.
 8. Verify sidebar speech, landmark navigation, undo, and redo.
 9. Reset and compare the entire model inspector to the fixture.
@@ -740,8 +841,8 @@ The highest-risk interaction becomes tangible for iterative UX review.
 **Work**
 
 - Add semantic hit testing and `move_node`.
-- Implement chunk/atom drag overlay, target compatibility, and before/after/
-  inside snapping.
+- Implement Blocks chunk drag and Ledger word drag, target compatibility, and
+  mode-specific snapping/feedback.
 - Add cycle prevention and rejected-drop explanation.
 - Test pointer, touch emulation, cancellation, and focus after drop.
 
@@ -816,8 +917,8 @@ iteration:
   page and visual baselines.
 - A normalized, versioned `ProjectDoc`, validated patch protocol, and immutable
   history behavior.
-- Six coordinated projections with atom editing, chunk movement, and snap
-  feedback.
+- Six coordinated projections with atom editing, Blocks chunk movement, Ledger
+  word movement, and snap feedback.
 - A sidebar, landmark navigation, live announcements, and event/model
   inspectors bound to the same canonical state.
 - Unit, visual, integration, and final acceptance commands and their committed

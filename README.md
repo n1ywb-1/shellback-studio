@@ -11,11 +11,7 @@ programming. The first shippable component is the controlled
   import 'shellback-studio/shellback-atom.js';
 </script>
 
-<shellback-atom
-  label="Repeat count"
-  kind="number"
-  value="4"
-></shellback-atom>
+<shellback-atom label="Repeat count" kind="number" value="4"></shellback-atom>
 ```
 
 The atom does not own canonical project state. It renders controlled properties
@@ -29,6 +25,37 @@ Double-click or press Enter to edit, commit with Enter or blur, and cancel with
 Escape. Number, identifier, text, Unicode, read-only, and externally invalid
 states are supported.
 
+## Ledger row component
+
+`<shellback-ledger-hunk>` owns one connected chunk bar and contains nested hunks
+and `<shellback-ledger-row>` elements. The DOM hierarchy is the code hierarchy.
+`<shellback-ledger-row>` is the direct parent of `<shellback-atom>` and renders
+one semantic `treeitem` with a line number, language projection, words/atoms,
+and a right-margin line target.
+
+Ledger movement has three distinct levels:
+
+- `<shellback-atom>` and plain word buttons move individual words/values.
+- The row and its 44px right-margin cue move one line.
+- The hunk's full-height 44px connected bar moves/snaps the complete chunk.
+
+Bars use semantic controls, cap/foot geometry, `↕`, text labels, and distinct
+outline shapes so chunk and snap states do not rely on color alone.
+
+```html
+<script type="module">
+  import 'shellback-studio/shellback-ledger-row.js';
+</script>
+
+<shellback-ledger-row></shellback-ledger-row>
+```
+
+Set its `node`, `language`, `depth`, `lineNumber`, and visual-state properties.
+Atom commits are forwarded as `shellback-ledger-row-atom-commit` with `nodeId`
+and `field` added to the detail. The row remains controlled and does not mutate
+the project. Atom drag starts are forwarded as
+`shellback-ledger-row-word-drag-start`.
+
 ## Live demo
 
 Install dependencies and start the local preview:
@@ -40,9 +67,11 @@ npm start
 
 Open:
 
-- `http://localhost:8000/demo/components/shellback-atom.html` for the component
+- `http://localhost:8091/demo/` for the current Ledger Row component demo.
+- `http://localhost:8091/demo/components/shellback-ledger-row.html` for the
+  dedicated row preview.
+- `http://localhost:8091/demo/components/shellback-atom.html` for the Atom
   preview.
-- `http://localhost:8000/demo/` for the component demo index.
 
 The preview binds multiple atoms to visible mock data, displays emitted events,
 and supports external property updates, validation toggling, and reset.
@@ -55,6 +84,7 @@ component contracts; TestCafe covers real-browser behavior and visual states.
 ```sh
 npm run test:unit
 npm run test:browser:atom
+npm run test:browser:row
 npm run test:visual
 ```
 
@@ -70,4 +100,4 @@ and JSON. The host Copilot post-tool and stop hooks run the same targeted
 formatting after agent edits, without scanning generated output or preliminary
 design artifacts under `plans/`.
 
-<!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom component implementation and demo. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 28m 27s. -->
+<!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom, Ledger row, hunk, and bar implementation and demos. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 1h 17m (partial measured implementation interval). -->

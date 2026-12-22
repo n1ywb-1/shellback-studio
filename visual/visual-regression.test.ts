@@ -58,3 +58,55 @@ describe('Shellback atom visual regression', () => {
     });
   }
 });
+
+const rowBaselineRoot = path.join(
+  projectRoot,
+  'test',
+  'visual-baselines',
+  'shellback-ledger-row',
+);
+const rowCurrentRoot = path.join(
+  projectRoot,
+  'reports',
+  'testcafe',
+  'screenshots',
+  'current',
+  'shellback-ledger-row',
+);
+const rowScreenshots = [
+  'desktop-default.png',
+  'desktop-incompatible-target.png',
+  'desktop-chunk-snap.png',
+  'mobile-default.png',
+];
+
+describe('Shellback ledger row visual regression', () => {
+  for (const screenshot of rowScreenshots) {
+    it(`${screenshot} matches its reviewed baseline`, () => {
+      const baseline = PNG.sync.read(
+        fs.readFileSync(path.join(rowBaselineRoot, screenshot)),
+      );
+      const current = PNG.sync.read(
+        fs.readFileSync(path.join(rowCurrentRoot, screenshot)),
+      );
+
+      expect(current.width, `${screenshot} width`).to.equal(baseline.width);
+      expect(current.height, `${screenshot} height`).to.equal(baseline.height);
+
+      const diff = new Uint8Array(baseline.data.length);
+      const differentPixels = pixelmatch(
+        baseline.data,
+        current.data,
+        diff,
+        baseline.width,
+        baseline.height,
+        { threshold: 0.1 },
+      );
+      const differenceRatio =
+        differentPixels / (baseline.width * baseline.height);
+      expect(differenceRatio, `${screenshot} changed pixels`).to.be.below(
+        0.001,
+      );
+    });
+  }
+});

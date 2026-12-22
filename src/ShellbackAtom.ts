@@ -13,6 +13,11 @@ export interface ShellbackAtomCommitDetail extends ShellbackAtomEditDetail {
   previousValue: string;
 }
 
+export interface ShellbackAtomDragStartDetail extends ShellbackAtomEditDetail {
+  clientX: number;
+  clientY: number;
+}
+
 const unicodeIdentifier = /^[\p{L}\p{N}_][\p{L}\p{N}_-]*$/u;
 
 const atomStyles = css`
@@ -45,7 +50,7 @@ const atomStyles = css`
   .atom-control,
   .atom-input {
     min-width: 2ch;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     box-sizing: border-box;
     width: var(--atom-field-width, 8ch);
     max-width: 100%;
@@ -62,6 +67,7 @@ const atomStyles = css`
     overflow: hidden;
     text-align: center;
     text-overflow: ellipsis;
+    touch-action: none;
     white-space: nowrap;
     cursor: text;
   }
@@ -169,8 +175,17 @@ export class ShellbackAtom extends LitElement {
   @state()
   private localInvalidMessage = '';
 
+  private pointerDrag:
+    | { pointerId: number; startX: number; startY: number; started: boolean }
+    | undefined;
+
   protected createRenderRoot(): HTMLElement {
     return this;
+  }
+
+  disconnectedCallback(): void {
+    this.removePointerListeners();
+    super.disconnectedCallback();
   }
 
   private get visibleInvalid(): boolean {
@@ -277,6 +292,55 @@ export class ShellbackAtom extends LitElement {
     await this.startEditing();
   }
 
+  private handlePointerDown(event: PointerEvent): void {
+    if (this.readonly || this.editing || event.button !== 0) return;
+    this.pointerDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      started: false,
+    };
+    const view = this.ownerDocument.defaultView;
+    view?.addEventListener('pointermove', this.handlePointerMove);
+    view?.addEventListener('pointerup', this.handlePointerUp);
+    view?.addEventListener('pointercancel', this.handlePointerUp);
+  }
+
+  private handlePointerMove = (event: PointerEvent): void => {
+    const drag = this.pointerDrag;
+    if (!drag || drag.started || event.pointerId !== drag.pointerId) return;
+    const distance = Math.hypot(
+      event.clientX - drag.startX,
+      event.clientY - drag.startY,
+    );
+    if (distance < 6) return;
+
+    drag.started = true;
+    this.dispatchAtomEvent<ShellbackAtomDragStartDetail>(
+      'shellback-atom-drag-start',
+      {
+        label: this.label,
+        kind: this.kind,
+        value: this.value,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      },
+    );
+  };
+
+  private handlePointerUp = (event: PointerEvent): void => {
+    if (event.pointerId !== this.pointerDrag?.pointerId) return;
+    this.removePointerListeners();
+  };
+
+  private removePointerListeners(): void {
+    const view = this.ownerDocument.defaultView;
+    view?.removeEventListener('pointermove', this.handlePointerMove);
+    view?.removeEventListener('pointerup', this.handlePointerUp);
+    view?.removeEventListener('pointercancel', this.handlePointerUp);
+    this.pointerDrag = undefined;
+  }
+
   private handleInput(event: Event): void {
     this.draft = (event.currentTarget as HTMLInputElement).value;
     if (this.localInvalidMessage) this.localInvalidMessage = '';
@@ -333,6 +397,7 @@ export class ShellbackAtom extends LitElement {
                   aria-label=${`${this.label}: ${this.value}`}
                   aria-invalid=${this.visibleInvalid ? 'true' : 'false'}
                   ?disabled=${this.readonly}
+                  @pointerdown=${this.handlePointerDown}
                   @dblclick=${this.startEditing}
                   @keydown=${this.handleDisplayKeydown}
                 >
