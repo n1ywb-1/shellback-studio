@@ -60,7 +60,7 @@ const atomStyles = css`
 
   .atom-control {
     overflow: hidden;
-    text-align: left;
+    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: text;
@@ -181,7 +181,7 @@ export class ShellbackAtom extends LitElement {
   }
 
   private get fieldWidthCh(): number {
-    return Math.max(7, Math.min([...this.value].length + 3, 36));
+    return Math.max(7, Math.min([...this.value].length + 4, 48));
   }
 
   private dispatchAtomEvent<T>(name: string, detail: T): CustomEvent<T> {

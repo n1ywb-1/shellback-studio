@@ -33,6 +33,18 @@ const repeatFieldWidth = ClientFunction(() =>
       ?.getBoundingClientRect().width ?? 0,
   ),
 );
+const messageOverflow = ClientFunction(() => {
+  const button = document.querySelector<HTMLButtonElement>(
+    '[data-atom-id="message"] .atom-control',
+  );
+  return button
+    ? {
+        clientWidth: button.clientWidth,
+        scrollWidth: button.scrollWidth,
+        text: button.innerText,
+      }
+    : null;
+});
 const shortAtomOverflow = ClientFunction((value: string) => {
   const atom = document.querySelector<HTMLElement>(
     '[data-atom-id="repeat-count"]',
@@ -155,6 +167,12 @@ test('ATOM-005 short values leave room for the full text', async t => {
     .eql('dsaf')
     .expect(word?.scrollWidth)
     .lte(word?.clientWidth ?? 0);
+  const turtle = await messageOverflow();
+  await t
+    .expect(turtle?.text)
+    .eql('Tortue, draw a shell! 🐢')
+    .expect(turtle?.scrollWidth)
+    .lte(turtle?.clientWidth ?? 0);
 });
 
 test.meta('requires', 'screenshots')(
