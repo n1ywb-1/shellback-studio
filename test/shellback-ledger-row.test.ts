@@ -188,7 +188,7 @@ describe('ShellbackLedgerRow', () => {
     });
   });
 
-  it('uses right-margin targets for single Ledger lines', async () => {
+  it('uses line-number gutters for single Ledger lines', async () => {
     const containerRow = await createRow();
     const containerEvent = oneEvent(
       containerRow,

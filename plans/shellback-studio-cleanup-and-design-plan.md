@@ -446,7 +446,8 @@ incompatible targets, and all three language projections.
 
 - The custom element itself is a focusable `treeitem` with `aria-level`,
   `aria-selected`, `aria-posinset`, and a speakable name.
-- It renders line number, expression, a right-margin line target, and one or more
+- It renders a right-justified, zero-padded line-number target on the left,
+  expression, and one or more
   `<shellback-atom>` word/value elements from controlled node data. It owns no
   ancestry rail.
 - Atom commits are forwarded once with node ID and field identity; the row
@@ -454,7 +455,7 @@ incompatible targets, and all three language projections.
 - Row selection, keyboard focus, read-only state, language projection, atom word
   dragging, and compatible/incompatible target state are observable and
   host-controlled.
-- The entire row and its right-margin cue can start a single-line move. The
+- The line-number gutter and the entire row can start a single-line move. The
   row never emits a chunk move; the owning hunk bar does.
 - Unit tests cover semantic attributes, atom forwarding, selection, read-only
   propagation, nesting, and drop state.
@@ -625,8 +626,8 @@ meaning depends on render mode:
 
 ### Ledger line drag
 
-- Starts from any non-interactive area of the Ledger row or its right-margin
-  44px cue.
+- Starts from the line-number gutter or any non-interactive area of the Ledger
+  row.
 - Carries only that statement ID, not its nested descendants.
 - Snaps line ordering while preserving DOM hunk ownership.
 

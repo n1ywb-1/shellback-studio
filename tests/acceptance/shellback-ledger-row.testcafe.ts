@@ -240,6 +240,19 @@ const mobileTargetSizes = ClientFunction(() => {
       : null,
   );
 });
+const lineNumberTarget = ClientFunction(() => {
+  const target = document.querySelector<HTMLElement>(
+    '[data-demo-row="repeat"] .ledger-gutter',
+  );
+  return target
+    ? {
+        text: target.textContent?.trim(),
+        align: getComputedStyle(target).justifyContent,
+        width: Math.round(target.getBoundingClientRect().width),
+        height: Math.round(target.getBoundingClientRect().height),
+      }
+    : null;
+});
 const selectedWordBox = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
     '[data-demo-row="repeat"] .ledger-word',
@@ -381,7 +394,7 @@ test('ROW-004 drags words instead of whole Ledger rows', async t => {
     .contains('shellback-ledger-row-line-drag-start');
 });
 
-test('ROW-005 exposes chunk and line drag cues without relying on color', async t => {
+test('ROW-005 exposes chunk and line targets without relying on color', async t => {
   const repeatCue = repeatRow.find('.line-drag-target');
   const forwardCue = Selector('[data-demo-row="forward"] .line-drag-target');
   const chunk = await chunkRailInfo();
@@ -391,7 +404,7 @@ test('ROW-005 exposes chunk and line drag cues without relying on color', async 
     .expect(repeatCue.getAttribute('aria-label'))
     .contains('line')
     .expect(repeatCue.textContent)
-    .contains('↕')
+    .contains('02')
     .expect(chunk?.aria)
     .contains('chunk')
     .expect(chunk?.text)
@@ -407,7 +420,7 @@ test('ROW-005 exposes chunk and line drag cues without relying on color', async 
     .expect(forwardCue.getAttribute('aria-label'))
     .contains('line')
     .expect(forwardCue.textContent)
-    .contains('↕');
+    .contains('03');
 });
 
 test('ROW-006 previews compatible and incompatible word targets', async t => {
@@ -466,6 +479,16 @@ test('ROW-009 provides mobile pointer targets for atoms, words, lines, and chunk
     .expect(sizes[3]?.width)
     .gte(44)
     .expect(sizes[3]?.height)
+    .gte(44);
+  const gutter = await lineNumberTarget();
+  await t
+    .expect(gutter?.text)
+    .eql('02')
+    .expect(gutter?.align)
+    .eql('end')
+    .expect(gutter?.width)
+    .gte(44)
+    .expect(gutter?.height)
     .gte(44);
 });
 

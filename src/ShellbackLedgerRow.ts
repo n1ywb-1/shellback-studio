@@ -39,7 +39,7 @@ const rowStyles = css`
   shellback-ledger-row {
     position: relative;
     display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr) 2.75rem;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
     align-items: center;
     min-height: 3.5rem;
     border-bottom: 1px solid #ddd1bf;
@@ -73,9 +73,15 @@ const rowStyles = css`
 
   .ledger-gutter {
     align-self: stretch;
-    display: grid;
-    place-items: center;
+    display: flex;
+    min-width: 3.25rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: end;
+    box-sizing: border-box;
+    border: 0;
     border-right: 1px solid #d2c6b4;
+    padding: 0 0.65rem 0 0.35rem;
     color: #756c60;
     background: #e9e2d2;
     font:
@@ -83,44 +89,16 @@ const rowStyles = css`
       SFMono-Regular,
       Consolas,
       monospace;
-  }
-
-  .line-drag-target {
-    position: relative;
-    align-self: stretch;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    background: transparent;
     cursor: grab;
     touch-action: none;
   }
 
-  .line-drag-cue {
-    display: inline-grid;
-    width: 1rem;
-    min-height: 2.75rem;
-    place-items: center;
-    color: #756c60;
-    background: #fbf8f1;
-    font-size: 0.85rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-
-  .line-drag-target[data-drag-kind='chunk'] .line-drag-cue {
-    color: #231f1b;
-    font-size: 1rem;
-  }
-
-  .line-drag-target:focus-visible {
+  .ledger-gutter:focus-visible {
     outline: 3px solid #1f5c52;
     outline-offset: -3px;
   }
 
-  .line-drag-target:disabled {
+  .ledger-gutter:disabled {
     cursor: default;
     opacity: 0.45;
   }
@@ -725,14 +703,8 @@ export class ShellbackLedgerRow extends LitElement {
       <style>
         ${rowStyles.cssText}
       </style>
-      <span class="ledger-gutter"
-        >${String(this.lineNumber).padStart(2, '0')}</span
-      >
-      <span class="row-expression" style=${`--row-depth: ${this.depth}`}>
-        ${this.renderExpression()}
-      </span>
       <button
-        class="line-drag-target"
+        class="ledger-gutter line-drag-target"
         type="button"
         data-drag-kind="line"
         aria-label=${`Drag line ${this.speakable}`}
@@ -742,8 +714,11 @@ export class ShellbackLedgerRow extends LitElement {
           this.startLinePointerDrag(event)}
         @keydown=${this.handleLineKeydown}
       >
-        <span class="line-drag-cue" aria-hidden="true">↕</span>
+        ${String(this.lineNumber).padStart(2, '0')}
       </button>
+      <span class="row-expression" style=${`--row-depth: ${this.depth}`}>
+        ${this.renderExpression()}
+      </span>
       ${
         targetLabel
           ? html`<span class="word-target-label" aria-hidden="true"
