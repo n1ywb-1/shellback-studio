@@ -86,6 +86,7 @@ const atomStyles = css`
 
   .atom-input {
     box-shadow: inset 0 0 0 1px #6e3b52;
+    text-align: center;
   }
 
   [aria-invalid='true'] {

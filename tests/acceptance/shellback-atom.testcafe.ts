@@ -33,6 +33,13 @@ const repeatFieldWidth = ClientFunction(() =>
       ?.getBoundingClientRect().width ?? 0,
   ),
 );
+const repeatFieldTextAlignment = ClientFunction(() => {
+  const field = document.querySelector<HTMLElement>(
+    '[data-atom-id="repeat-count"] .atom-control, ' +
+      '[data-atom-id="repeat-count"] .atom-input',
+  );
+  return field ? getComputedStyle(field).textAlign : null;
+});
 const messageOverflow = ClientFunction(() => {
   const button = document.querySelector<HTMLButtonElement>(
     '[data-atom-id="message"] .atom-control',
@@ -135,6 +142,7 @@ test('ATOM-003 supports Unicode identifiers, reset, and read-only state', async 
 
 test('ATOM-004 keeps the input anchored when validation appears', async t => {
   const displayWidth = await repeatFieldWidth();
+  const displayTextAlignment = await repeatFieldTextAlignment();
   await t
     .doubleClick(repeatButton)
     .expect(activeInput.visible)
@@ -142,7 +150,11 @@ test('ATOM-004 keeps the input anchored when validation appears', async t => {
     .selectText(activeInput);
   const topBeforeError = await activeInputTop();
   const editWidth = await repeatFieldWidth();
-  await t.expect(editWidth).eql(displayWidth);
+  await t
+    .expect(editWidth)
+    .eql(displayWidth)
+    .expect(repeatFieldTextAlignment())
+    .eql(displayTextAlignment);
   await t
     .typeText(activeInput, 'many')
     .pressKey('enter')
