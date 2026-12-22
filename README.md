@@ -1,76 +1,73 @@
-# \<shellback-studio>
+# Shellback Studio
 
-This webcomponent follows the [open-wc](https://github.com/open-wc/open-wc) recommendation.
+Shellback Studio is a proof-of-concept projectional editor for browser-based
+programming. The first shippable component is the controlled
+`<shellback-atom>` editor.
 
-## Installation
-
-```bash
-npm i shellback-studio
-```
-
-## Usage
+## Atom component
 
 ```html
 <script type="module">
-  import 'shellback-studio/shellback-studio.js';
+  import 'shellback-studio/shellback-atom.js';
 </script>
 
-<shellback-studio></shellback-studio>
+<shellback-atom
+  label="Repeat count"
+  kind="number"
+  value="4"
+></shellback-atom>
 ```
 
-## Linting and formatting
+The atom does not own canonical project state. It renders controlled properties
+and emits these host-observable events:
 
-To scan the project for linting and formatting errors, run
+- `shellback-atom-edit-start`
+- `shellback-atom-commit`
+- `shellback-atom-cancel`
 
-```bash
-npm run lint
-```
+Double-click or press Enter to edit, commit with Enter or blur, and cancel with
+Escape. Number, identifier, text, Unicode, read-only, and externally invalid
+states are supported.
 
-To automatically fix linting and formatting errors, run
+## Live demo
 
-```bash
-npm run format
-```
+Install dependencies and start the local preview:
 
-## Testing with Web Test Runner
-
-To execute a single test run:
-
-```bash
-npm run test
-```
-
-To run the tests in interactive watch mode run:
-
-```bash
-npm run test:watch
-```
-
-## Demoing with Storybook
-
-To run a local instance of Storybook for your component, run
-
-```bash
-npm run storybook
-```
-
-To build a production version of Storybook, run
-
-```bash
-npm run storybook:build
-```
-
-
-## Tooling configs
-
-For most of the tools, the configuration is in the `package.json` to reduce the amount of files in your project.
-
-If you customize the configuration a lot, you can consider moving them to individual files.
-
-## Local Demo with `web-dev-server`
-
-```bash
+```sh
+npm install
 npm start
 ```
 
-To run a local development server that serves the basic demo located in `demo/index.html`
+Open:
+
+- `http://localhost:8000/demo/components/shellback-atom.html` for the component
+  preview.
+- `http://localhost:8000/demo/` for the component demo index.
+
+The preview binds multiple atoms to visible mock data, displays emitted events,
+and supports external property updates, validation toggling, and reset.
+
+## Testing
+
+Shellback uses TypeScript throughout. Mocha and Chai cover deterministic
+component contracts; TestCafe covers real-browser behavior and visual states.
+
+```sh
+npm run test:unit
+npm run test:browser:atom
+npm run test:visual
+```
+
+The TestCafe commands follow the UCBLogo Web Edition pattern and accept
+`TESTCAFE_APP_URL` to use an already-running demo server. Visual tests compare
+desktop, focused, editing, invalid, and mobile screenshots with reviewed
+baselines.
+
+## Development formatting
+
+The Husky pre-commit hook runs ESLint and Prettier on staged TypeScript, HTML,
+and JSON. The host Copilot post-tool and stop hooks run the same targeted
+formatting after agent edits, without scanning generated output or preliminary
+design artifacts under `plans/`.
+
+<!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom component implementation and demo. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 28m 27s. -->

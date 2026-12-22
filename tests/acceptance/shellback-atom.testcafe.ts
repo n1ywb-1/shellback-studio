@@ -1,0 +1,151 @@
+import { ClientFunction, Selector } from 'testcafe';
+import { applicationUrl, ready } from './testcafe-helpers.js';
+
+const repeatButton = Selector(
+  'shellback-atom[data-atom-id="repeat-count"] .atom-control',
+);
+const identifierButton = Selector(
+  'shellback-atom[data-atom-id="procedure-name"] .atom-control',
+);
+const readonlyButton = Selector(
+  'shellback-atom[data-atom-id="readonly"] .atom-control',
+);
+const activeInput = Selector('shellback-atom input.atom-input').filterVisible();
+const validationMessage = Selector(
+  'shellback-atom[data-atom-id="repeat-count"] [role="alert"]',
+);
+const status = Selector('#event-status');
+const modelInspector = Selector('#model-inspector');
+const activeInputTop = ClientFunction(() =>
+  Math.round(
+    document
+      .querySelector<HTMLInputElement>('[data-atom-id="repeat-count"] input')
+      ?.getBoundingClientRect().top ?? 0,
+  ),
+);
+const repeatFieldWidth = ClientFunction(() =>
+  Math.round(
+    document
+      .querySelector<HTMLElement>(
+        '[data-atom-id="repeat-count"] .atom-control, ' +
+          '[data-atom-id="repeat-count"] .atom-input',
+      )
+      ?.getBoundingClientRect().width ?? 0,
+  ),
+);
+
+fixture('Shellback atom component')
+  .page(applicationUrl)
+  .beforeEach(async t => {
+    await ready(t);
+  });
+
+test('ATOM-001 commits a controlled value and exposes the event in the host model', async t => {
+  await t
+    .expect(repeatButton.innerText)
+    .eql('4')
+    .click(repeatButton)
+    .pressKey('enter')
+    .expect(activeInput.value)
+    .eql('4')
+    .selectText(activeInput)
+    .typeText(activeInput, '8')
+    .pressKey('enter')
+    .expect(repeatButton.innerText)
+    .eql('8')
+    .expect(status.textContent)
+    .contains('shellback-atom-commit')
+    .expect(modelInspector.textContent)
+    .contains('"repeat-count": "8"');
+});
+
+test('ATOM-002 cancels and validates edits without changing the model', async t => {
+  await t
+    .doubleClick(repeatButton)
+    .expect(activeInput.visible)
+    .ok()
+    .selectText(activeInput)
+    .typeText(activeInput, '9')
+    .pressKey('esc')
+    .expect(repeatButton.innerText)
+    .eql('4')
+    .expect(status.textContent)
+    .contains('shellback-atom-cancel')
+    .doubleClick(repeatButton)
+    .selectText(activeInput)
+    .typeText(activeInput, 'many')
+    .pressKey('enter')
+    .expect(activeInput.getAttribute('aria-invalid'))
+    .eql('true')
+    .expect(validationMessage.textContent)
+    .contains('finite number')
+    .expect(modelInspector.textContent)
+    .contains('"repeat-count": "4"');
+});
+
+test('ATOM-003 supports Unicode identifiers, reset, and read-only state', async t => {
+  await t
+    .expect(identifierButton.innerText)
+    .eql('tortuga_海')
+    .doubleClick(identifierButton)
+    .selectText(activeInput)
+    .typeText(activeInput, 'côte_海', { paste: true })
+    .pressKey('enter')
+    .expect(identifierButton.innerText)
+    .eql('côte_海')
+    .expect(readonlyButton.hasAttribute('disabled'))
+    .ok()
+    .doubleClick(readonlyButton)
+    .expect(activeInput.count)
+    .eql(0)
+    .click(Selector('#reset-demo'))
+    .expect(identifierButton.innerText)
+    .eql('tortuga_海');
+});
+
+test('ATOM-004 keeps the input anchored when validation appears', async t => {
+  const displayWidth = await repeatFieldWidth();
+  await t
+    .doubleClick(repeatButton)
+    .expect(activeInput.visible)
+    .ok()
+    .selectText(activeInput);
+  const topBeforeError = await activeInputTop();
+  const editWidth = await repeatFieldWidth();
+  await t.expect(editWidth).eql(displayWidth);
+  await t
+    .typeText(activeInput, 'many')
+    .pressKey('enter')
+    .expect(validationMessage.visible)
+    .ok()
+    .expect(activeInputTop())
+    .eql(topBeforeError)
+    .expect(repeatFieldWidth())
+    .eql(editWidth);
+});
+
+test.meta('requires', 'screenshots')(
+  'ATOM-005 visual states are captured for regression review',
+  async t => {
+    await t
+      .resizeWindow(1440, 900)
+      .takeScreenshot('current/shellback-atom/desktop-default.png')
+      .click(repeatButton)
+      .takeScreenshot('current/shellback-atom/desktop-focused.png')
+      .doubleClick(repeatButton)
+      .expect(activeInput.visible)
+      .ok()
+      .takeScreenshot('current/shellback-atom/desktop-editing.png')
+      .pressKey('esc')
+      .doubleClick(repeatButton)
+      .selectText(activeInput)
+      .typeText(activeInput, 'many')
+      .pressKey('enter')
+      .expect(validationMessage.visible)
+      .ok()
+      .takeScreenshot('current/shellback-atom/desktop-invalid.png')
+      .pressKey('esc')
+      .resizeWindow(390, 844)
+      .takeScreenshot('current/shellback-atom/mobile-default.png');
+  },
+);

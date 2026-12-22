@@ -585,8 +585,9 @@ random-looking operation chains never create duplicate ownership or cycles.
 
 ### Component unit tests
 
-Use the existing open-wc/Web Test Runner stack for DOM behavior. Every shipped
-custom element must have:
+Use TypeScript Mocha and Chai tests for DOM component contracts in a
+deterministic DOM environment. Use TypeScript TestCafe fixtures for behavior
+that requires a real browser. Every shipped custom element must have:
 
 - A default render test.
 - Property-to-DOM binding and DOM-to-event tests.
@@ -621,10 +622,12 @@ Browser integration tests cover combinations that cross component boundaries:
 
 ### Visual regression suite
 
-Add a dedicated browser screenshot runner, preferably Playwright for deterministic
-preview-page capture and later full-app acceptance. The screenshot runner is
-separate from semantic unit tests; a passing screenshot is not a substitute for
-an assertion about model or accessibility behavior.
+Use TestCafe for deterministic preview-page capture and later full-app
+acceptance. Visual screenshot comparison runs compare the current image with
+reviewed baselines and fail on changed pixels outside an explicitly documented
+tolerance. The screenshot runner is separate from semantic Mocha/Chai unit tests;
+a passing screenshot is not a substitute for an assertion about model or
+accessibility behavior.
 
 Minimum visual matrix:
 
