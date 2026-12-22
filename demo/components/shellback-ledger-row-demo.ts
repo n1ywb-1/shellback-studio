@@ -112,6 +112,68 @@ function bindRowEvents(row: ShellbackLedgerRow): void {
     status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
     updateInspector(event.type);
   });
+  row.addEventListener('shellback-ledger-row-word-commit', (event: Event) => {
+    const key = row.dataset.demoRow;
+    const detail = (event as CustomEvent).detail as {
+      language: ShellbackLedgerRow['language'];
+      field: string;
+      value: string;
+    };
+    if (key) {
+      const tokens = nodes[key].wordTokens ?? {};
+      tokens[detail.language] = {
+        ...tokens[detail.language],
+        [detail.field]: detail.value,
+      };
+      nodes[key].wordTokens = tokens;
+      revision += 1;
+      bindRows();
+    }
+    status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
+    updateInspector(event.type);
+  });
+  row.addEventListener('shellback-ledger-row-word-swap', (event: Event) => {
+    const detail = (event as CustomEvent).detail as {
+      language: ShellbackLedgerRow['language'];
+      sourceNodeId: string;
+      sourceField: string;
+      sourceValue: string;
+      targetNodeId: string;
+      targetField: string;
+      targetValue: string;
+    };
+    const source = Object.values(nodes).find(
+      node => node.id === detail.sourceNodeId,
+    );
+    const target = Object.values(nodes).find(
+      node => node.id === detail.targetNodeId,
+    );
+    if (source && target) {
+      const sourceTokens = source.wordTokens ?? {};
+      const targetTokens = target.wordTokens ?? {};
+      sourceTokens[detail.language] = {
+        ...sourceTokens[detail.language],
+        [detail.sourceField]: detail.sourceValue,
+      };
+      targetTokens[detail.language] = {
+        ...targetTokens[detail.language],
+        [detail.targetField]: detail.targetValue,
+      };
+      source.wordTokens = sourceTokens;
+      target.wordTokens = targetTokens;
+      revision += 1;
+      bindRows();
+    }
+    status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
+    updateInspector(event.type);
+  });
+  row.addEventListener(
+    'shellback-ledger-row-word-drop-rejected',
+    (event: Event) => {
+      status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
+      updateInspector(event.type);
+    },
+  );
   row.addEventListener(
     'shellback-ledger-row-word-drag-start',
     (event: Event) => {

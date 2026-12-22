@@ -79,6 +79,75 @@ const triggerStaticWordDrag = ClientFunction(() => {
   );
   return true;
 });
+const triggerWordDoubleTap = ClientFunction((field: string) => {
+  const button = document.querySelector<HTMLButtonElement>(
+    `[data-demo-row="repeat"] .ledger-word[data-word-field="${field}"]`,
+  );
+  if (!button) return false;
+  for (let index = 0; index < 2; index += 1) {
+    const pointerId = 20 + index;
+    button.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        pointerId,
+        pointerType: 'touch',
+        clientX: 100,
+        clientY: 100,
+        button: 0,
+      }),
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId,
+        pointerType: 'touch',
+        clientX: 100,
+        clientY: 100,
+      }),
+    );
+  }
+  return true;
+});
+const triggerWordDrop = ClientFunction(
+  (sourceSelector: string, targetSelector: string) => {
+    const source = document.querySelector<HTMLButtonElement>(sourceSelector);
+    const target = document.querySelector<HTMLButtonElement>(targetSelector);
+    if (!source || !target) return false;
+    const sourceRect = source.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const startX = sourceRect.left + sourceRect.width / 2;
+    const startY = sourceRect.top + sourceRect.height / 2;
+    const endX = targetRect.left + targetRect.width / 2;
+    const endY = targetRect.top + targetRect.height / 2;
+    source.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        pointerId: 30,
+        clientX: startX,
+        clientY: startY,
+        button: 0,
+      }),
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        pointerId: 30,
+        clientX: endX,
+        clientY: endY,
+        buttons: 1,
+      }),
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: 30,
+        clientX: endX,
+        clientY: endY,
+      }),
+    );
+    return true;
+  },
+);
 const triggerLineDrag = ClientFunction(() => {
   const target = document.querySelector<HTMLButtonElement>(
     '[data-demo-row="repeat"] .line-drag-target',
@@ -546,6 +615,99 @@ test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
     .eql('rgb(238, 238, 187)')
     .expect(repeatAtomButton.getStyleProperty('color'))
     .eql('rgb(0, 68, 136)');
+});
+
+test('ROW-014 edits words on double-click and keeps invalid drafts repairable', async t => {
+  const repeatVerb = repeatRow.find('.ledger-word[data-word-field="verb"]');
+  const editor = repeatRow.find('.word-input');
+
+  await t
+    .doubleClick(repeatVerb)
+    .expect(editor.visible)
+    .ok()
+    .selectText(editor)
+    .typeText(editor, 'loop')
+    .pressKey('enter')
+    .expect(editor.visible)
+    .ok()
+    .expect(editor.getAttribute('aria-invalid'))
+    .eql('true')
+    .expect(repeatRow.find('.word-error').textContent)
+    .contains('Expected "repeat"')
+    .selectText(editor)
+    .typeText(editor, 'repeat')
+    .pressKey('enter')
+    .expect(repeatVerb.visible)
+    .ok()
+    .expect(repeatRow.getAttribute('aria-invalid'))
+    .eql(null);
+});
+
+test('ROW-015 supports double-tap word editing on a mobile viewport', async t => {
+  await t
+    .resizeWindow(390, 844)
+    .expect(triggerWordDoubleTap('verb'))
+    .ok()
+    .expect(repeatRow.find('.word-input').visible)
+    .ok();
+});
+
+test('ROW-016 renders Logo and S-expression punctuation as editable tokens', async t => {
+  await t
+    .click(Selector('#language'))
+    .click(Selector('#language option').withText('Logo'))
+    .doubleClick(
+      Selector(
+        '[data-demo-row="forward"] .ledger-word[data-word-field="verb"]',
+      ),
+    )
+    .selectText(Selector('[data-demo-row="forward"] .word-input'))
+    .typeText(Selector('[data-demo-row="forward"] .word-input'), 'forward')
+    .pressKey('enter')
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-word-commit')
+    .expect(inspector.textContent)
+    .contains('"verb": "forward"')
+    .expect(
+      Selector('[data-demo-row="repeat"] [data-word-field="punctuation-open"]')
+        .innerText,
+    )
+    .eql('[')
+    .doubleClick(
+      Selector('[data-demo-row="repeat"] [data-word-field="punctuation-open"]'),
+    )
+    .selectText(repeatRow.find('.word-input'))
+    .typeText(repeatRow.find('.word-input'), '(')
+    .pressKey('enter')
+    .expect(repeatRow.find('.word-input').getAttribute('aria-invalid'))
+    .eql('true')
+    .pressKey('esc')
+    .click(Selector('#language'))
+    .click(Selector('#language option').withText('S-expression'))
+    .expect(
+      Selector('[data-demo-row="repeat"] [data-word-field="punctuation-open"]')
+        .innerText,
+    )
+    .eql('(');
+});
+
+test('ROW-017 rejects a word snap that would make either row invalid', async t => {
+  await t
+    .expect(
+      triggerWordDrop(
+        '[data-demo-row="definition"] .ledger-word[data-word-field="verb"]',
+        '[data-demo-row="repeat"] .ledger-word[data-word-field="verb"]',
+      ),
+    )
+    .ok()
+    .expect(repeatRow.getAttribute('data-word-drop-state'))
+    .eql('invalid')
+    .expect(repeatRow.find('.word-drop-label').textContent)
+    .contains('Swap blocked: Expected')
+    .expect(status.textContent)
+    .contains('shellback-ledger-row-word-drop-rejected')
+    .expect(inspector.textContent)
+    .contains('"kind": "repeat"');
 });
 
 test.meta('requires', 'screenshots')(

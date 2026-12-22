@@ -3,6 +3,8 @@ import { ShellbackAtom } from '../src/ShellbackAtom.js';
 import {
   ShellbackLedgerRow,
   ShellbackLedgerRowNode,
+  validateShellbackLedgerWordSwap,
+  validateShellbackLedgerWordTokens,
 } from '../src/ShellbackLedgerRow.js';
 import '../src/shellback-atom.js';
 import '../src/shellback-ledger-row.js';
@@ -79,6 +81,71 @@ describe('ShellbackLedgerRow', () => {
       'to',
     );
     expect(row.getAttribute('aria-label')).to.equal('to poly');
+  });
+
+  it('validates words against each projection without inventing SnapScript punctuation', () => {
+    const call: ShellbackLedgerRowNode = {
+      id: 'call-1',
+      kind: 'call',
+      fields: { name: 'poly', argument: '80' },
+    };
+
+    expect(
+      validateShellbackLedgerWordTokens(call, 'snapscript', {}).valid,
+    ).to.equal(true);
+    expect(
+      validateShellbackLedgerWordTokens(call, 'sexpr', {
+        'punctuation-open': '(',
+      }).valid,
+    ).to.equal(true);
+  });
+
+  it('accepts swaps only when both resulting rows remain syntactically valid', () => {
+    const forward: ShellbackLedgerRowNode = {
+      id: 'forward-1',
+      kind: 'forward',
+      fields: { amount: '10' },
+      wordTokens: { logo: { verb: 'fd' } },
+    };
+    const forwardAlias: ShellbackLedgerRowNode = {
+      id: 'forward-2',
+      kind: 'forward',
+      fields: { amount: '20' },
+      wordTokens: { logo: { verb: 'forward' } },
+    };
+    const repeat: ShellbackLedgerRowNode = {
+      id: 'repeat-1',
+      kind: 'repeat',
+      fields: { count: '4' },
+      wordTokens: {
+        logo: { verb: 'repeat', 'punctuation-open': '[' },
+      },
+    };
+
+    expect(
+      validateShellbackLedgerWordSwap(
+        forward,
+        'logo',
+        'verb',
+        forwardAlias,
+        'logo',
+        'verb',
+      ),
+    ).to.deep.equal({
+      valid: true,
+      sourceValue: 'fd',
+      targetValue: 'forward',
+    });
+    expect(
+      validateShellbackLedgerWordSwap(
+        forward,
+        'logo',
+        'verb',
+        repeat,
+        'logo',
+        'verb',
+      ).valid,
+    ).to.equal(false);
   });
 
   it('forwards atom commits with node and field identity', async () => {
