@@ -214,7 +214,7 @@ export class ShellbackAtom extends LitElement {
     await this.updateComplete;
     const input = this.querySelector<HTMLInputElement>('.atom-input');
     input?.focus();
-    input?.select();
+    input?.setSelectionRange(input.value.length, input.value.length);
   }
 
   private async finishEditing(restoreFocus: boolean): Promise<void> {

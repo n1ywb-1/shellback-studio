@@ -52,6 +52,18 @@ const messageOverflow = ClientFunction(() => {
       }
     : null;
 });
+const activeInputSelection = ClientFunction(() => {
+  const input = document.querySelector<HTMLInputElement>(
+    'shellback-atom[data-atom-id="repeat-count"] input',
+  );
+  return input
+    ? {
+        start: input.selectionStart,
+        end: input.selectionEnd,
+        length: input.value.length,
+      }
+    : null;
+});
 const shortAtomOverflow = ClientFunction((value: string) => {
   const atom = document.querySelector<HTMLElement>(
     '[data-atom-id="repeat-count"]',
@@ -187,8 +199,18 @@ test('ATOM-005 short values leave room for the full text', async t => {
     .lte(turtle?.clientWidth ?? 0);
 });
 
+test('ATOM-006 double-click places the caret at the end', async t => {
+  await t.doubleClick(repeatButton).expect(activeInput.visible).ok();
+  const selection = await activeInputSelection();
+  await t
+    .expect(selection?.start)
+    .eql(selection?.length)
+    .expect(selection?.end)
+    .eql(selection?.length);
+});
+
 test.meta('requires', 'screenshots')(
-  'ATOM-006 visual states are captured for regression review',
+  'ATOM-007 visual states are captured for regression review',
   async t => {
     await t
       .resizeWindow(1440, 900)
