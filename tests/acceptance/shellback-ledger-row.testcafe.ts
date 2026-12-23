@@ -46,6 +46,7 @@ const triggerWordDrag = ClientFunction(() => {
   );
   return true;
 });
+
 const triggerStaticWordDrag = ClientFunction(() => {
   const button = document.querySelector<HTMLButtonElement>(
     '[data-demo-row="repeat"] .ledger-word[data-word="repeat"]',
@@ -829,6 +830,25 @@ test('ROW-019 toggles line selection and marks ancestor hierarchy', async t => {
     .eql(null);
 });
 
+test('ROW-020 Ledger scrolls only when its content exceeds the pane', async t => {
+  await t.resizeWindow(800, 900);
+  const dimensions = ClientFunction(() => {
+    const scroller = document.querySelector<HTMLElement>('.ledger-scroll');
+    return scroller
+      ? {
+          clientWidth: scroller.clientWidth,
+          scrollWidth: scroller.scrollWidth,
+        }
+      : null;
+  });
+  const wide = await dimensions();
+  await t.expect(wide?.scrollWidth).eql(wide?.clientWidth);
+
+  await t.resizeWindow(390, 844);
+  const narrow = await dimensions();
+  await t.expect(narrow!.scrollWidth).gt(narrow!.clientWidth);
+});
+
 test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   const definitionWord = definitionRow.find('.ledger-word.keyword');
   const repeatWord = repeatRow.find('.ledger-word.keyword');
@@ -843,7 +863,9 @@ test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   });
 
   await t
-    .expect(repeatRow.getStyleProperty('background-color'))
+    .expect(
+      repeatRow.find('.row-expression').getStyleProperty('background-color'),
+    )
     .eql('rgb(225, 237, 248)')
     .expect(definitionWord.getStyleProperty('color'))
     .eql('rgb(153, 51, 102)')
@@ -858,7 +880,9 @@ test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
 
   await overrideTheme();
   await t
-    .expect(repeatRow.getStyleProperty('background-color'))
+    .expect(
+      repeatRow.find('.row-expression').getStyleProperty('background-color'),
+    )
     .eql('rgb(238, 238, 187)')
     .expect(repeatAtomButton.getStyleProperty('color'))
     .eql('rgb(0, 68, 136)');
