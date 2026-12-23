@@ -251,7 +251,10 @@ const rowStyles = css`
     align-items: center;
     min-height: 3.5rem;
     color: var(--shellback-color-ink, #231f1b);
-    background: var(--shellback-color-canvas, #fbf8f1);
+    background: var(
+      --hunk-selection-surface,
+      var(--shellback-color-canvas, #fbf8f1)
+    );
     outline: 0;
   }
 
@@ -393,6 +396,16 @@ const rowStyles = css`
       monospace;
     cursor: grab;
     touch-action: none;
+  }
+
+  .ledger-word.keyword,
+  .ledger-word.suffix,
+  .ledger-word.punctuation {
+    text-shadow:
+      -0.1rem 0 0.02rem var(--shellback-color-canvas, #fbf8f1),
+      0 0.1rem 0.02rem var(--shellback-color-canvas, #fbf8f1),
+      0.1rem 0 0.02rem var(--shellback-color-canvas, #fbf8f1),
+      0 -0.1rem 0.02rem var(--shellback-color-canvas, #fbf8f1);
   }
 
   .ledger-word:focus-visible {
@@ -1367,6 +1380,14 @@ export class ShellbackLedgerRow extends LitElement {
     );
   };
 
+  private handleLineClick = (event: MouseEvent): void => {
+    if (this.readonly) return;
+    event.stopPropagation();
+    this.dispatchRowEvent('shellback-ledger-row-select', {
+      nodeId: this.node.id,
+    });
+  };
+
   private handleAtomCommit = (event: Event): void => {
     const atom = (event.target as Element).closest<ShellbackAtom>(
       'shellback-atom',
@@ -1446,6 +1467,7 @@ export class ShellbackLedgerRow extends LitElement {
         ?disabled=${this.readonly}
         @pointerdown=${(event: PointerEvent) =>
           this.startLinePointerDrag(event)}
+        @click=${this.handleLineClick}
         @keydown=${this.handleLineKeydown}
       >
         <span class="line-number"

@@ -14,6 +14,23 @@ const hunkStyles = css`
     min-width: 0;
   }
 
+  :host([selection-level='1']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-1, #c7ddef);
+  }
+
+  :host([selection-level='2']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-2, #98bfdc);
+  }
+
+  :host([selection-level='3']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-3, #679bc6);
+  }
+
+  :host([selection-level='4']),
+  :host([selection-level='5']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-4, #3d77aa);
+  }
+
   shellback-ledger-bar {
     position: absolute;
     inset-block: 0;
@@ -23,6 +40,7 @@ const hunkStyles = css`
   .hunk-content {
     margin-inline-start: 2.75rem;
     min-width: 0;
+    background: var(--hunk-selection-surface, transparent);
   }
 `;
 
@@ -43,6 +61,9 @@ export class ShellbackLedgerHunk extends LitElement {
 
   @property({ type: Boolean, reflect: true })
   selected = false;
+
+  @property({ attribute: false })
+  selectedLevel = 0;
 
   @property({ type: Boolean, reflect: true })
   readonly = false;
@@ -66,6 +87,11 @@ export class ShellbackLedgerHunk extends LitElement {
   protected updated(): void {
     this.setAttribute('role', 'group');
     this.setAttribute('aria-label', `Chunk ${this.label}`);
+    if (this.selectedLevel === 0) {
+      this.removeAttribute('selection-level');
+    } else {
+      this.setAttribute('selection-level', String(this.selectedLevel));
+    }
   }
 
   private handleChunkDrag = (event: Event): void => {
@@ -93,6 +119,7 @@ export class ShellbackLedgerHunk extends LitElement {
         .rail=${this.rail}
         .snapState=${this.snapState}
         .selected=${this.selected}
+        .selectedLevel=${this.selectedLevel}
         ?readonly=${this.readonly}
       ></shellback-ledger-bar>
       <div class="hunk-content">

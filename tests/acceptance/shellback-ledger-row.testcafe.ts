@@ -403,6 +403,12 @@ const selectedWordBox = ClientFunction(() => {
       }
     : null;
 });
+const ancestorWordHalo = ClientFunction(() => {
+  const word = document.querySelector<HTMLElement>(
+    '[data-demo-row="definition"] .ledger-word',
+  );
+  return word ? getComputedStyle(word).textShadow : null;
+});
 const forwardGeometry = ClientFunction(() => {
   const row = document.querySelector('[data-demo-row="forward"]');
   if (!row) return null;
@@ -719,6 +725,38 @@ test('ROW-011 selection does not move words or atoms', async t => {
     .eql('true')
     .expect(forwardGeometry())
     .eql(before);
+});
+
+test('ROW-019 toggles line selection and marks ancestor hierarchy', async t => {
+  const definition = Selector('[data-demo-hunk="definition"]');
+  const repeat = Selector('[data-demo-hunk="repeat"]');
+  const forward = Selector('[data-demo-row="forward"]');
+  const forwardLine = forward.find('.ledger-gutter');
+
+  await t
+    .click(forwardLine)
+    .expect(forward.getAttribute('aria-selected'))
+    .eql('true')
+    .expect(repeat.getAttribute('selection-level'))
+    .eql('1')
+    .expect(definition.getAttribute('selection-level'))
+    .eql('2')
+    .expect(ancestorWordHalo())
+    .notEql('none')
+    .expect(
+      repeat
+        .shadowRoot()
+        .find('.bar-hit-target')
+        .getStyleProperty('outline-style'),
+    )
+    .eql('none')
+    .click(forwardLine)
+    .expect(forward.getAttribute('aria-selected'))
+    .eql('false')
+    .expect(repeat.getAttribute('selection-level'))
+    .eql(null)
+    .expect(definition.getAttribute('selection-level'))
+    .eql(null);
 });
 
 test('ROW-013 applies theme colors and inherits scoped overrides', async t => {

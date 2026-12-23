@@ -104,18 +104,28 @@ function bindRows(): void {
 }
 
 function bindHunks(): void {
+  const selectedRow = rowElements.find(row => row.selected);
   for (const hunk of hunkElements) {
     hunk.readonly = allReadonly;
-    hunk.selected = rowElements.some(
-      row => row.node.id === hunk.nodeId && row.selected,
-    );
+    hunk.selected = false;
+    hunk.selectedLevel = 0;
+    if (selectedRow && hunk.contains(selectedRow)) {
+      let level = 1;
+      let ancestor = selectedRow.parentElement;
+      while (ancestor && ancestor !== hunk) {
+        if (ancestor.localName === 'shellback-ledger-hunk') level += 1;
+        ancestor = ancestor.parentElement;
+      }
+      hunk.selected = true;
+      hunk.selectedLevel = level;
+    }
   }
 }
 
 function bindRowEvents(row: ShellbackLedgerRow): void {
   row.addEventListener('shellback-ledger-row-select', (event: Event) => {
     for (const candidate of rowElements) {
-      candidate.selected = candidate === row;
+      candidate.selected = candidate === row && !candidate.selected;
     }
     bindHunks();
     status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
