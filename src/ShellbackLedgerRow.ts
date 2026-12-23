@@ -273,8 +273,17 @@ const rowStyles = css`
   }
 
   shellback-ledger-row[selected] {
-    background: var(--shellback-color-selection, #eef4ef);
-    box-shadow: inset 0 0 0 2px var(--shellback-color-selection-border, #1f5c52);
+    background: var(--shellback-color-selection, #e1edf8);
+    outline: 2px solid var(--shellback-color-selection-border, #1f5c52);
+    outline-offset: -2px;
+  }
+
+  shellback-ledger-row[selected]::after {
+    display: none;
+  }
+
+  shellback-ledger-row[hierarchy-selection][selected] {
+    background: var(--shellback-color-selection-hierarchy, #3d77aa);
   }
 
   shellback-ledger-row:focus-visible {
@@ -398,9 +407,9 @@ const rowStyles = css`
     touch-action: none;
   }
 
-  .ledger-word.keyword,
-  .ledger-word.suffix,
-  .ledger-word.punctuation {
+  shellback-ledger-row[hierarchy-selection] .ledger-word.keyword,
+  shellback-ledger-row[hierarchy-selection] .ledger-word.suffix,
+  shellback-ledger-row[hierarchy-selection] .ledger-word.punctuation {
     text-shadow:
       -0.1rem 0 0.02rem var(--shellback-color-canvas, #fbf8f1),
       0 0.1rem 0.02rem var(--shellback-color-canvas, #fbf8f1),
@@ -578,6 +587,9 @@ export class ShellbackLedgerRow extends LitElement {
 
   @property({ type: Boolean, reflect: true })
   selected = false;
+
+  @property({ type: Boolean, attribute: 'hierarchy-selection', reflect: true })
+  hierarchySelection = false;
 
   @property({ type: Boolean, reflect: true })
   readonly = false;

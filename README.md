@@ -47,10 +47,11 @@ Line-number text stays pinned to the Ledger's left margin. Each interactive
 gutter widens by one hunk rail at each nesting level. Chunk rails use a
 thicker colored bar as the touch target, without an additional drag icon.
 
-Repeatedly tapping a line toggles its selection. A selected line uses the
-lightest selection tone; its containing hunk and each outer hunk use
-progressively darker tones. Plain word text keeps a 1.6-pixel canvas-colored
-halo so it remains readable over those hierarchical backgrounds.
+Repeatedly tapping a line toggles its selection. Hierarchical selection color
+is optional and defaults to off in the demo. When enabled, a selected line
+uses the darkest selection tone; its containing hunk and each outer hunk use
+progressively lighter tones. Plain word text keeps a 1.6-pixel
+canvas-colored halo while hierarchy coloring is active.
 
 ```html
 <script type="module">

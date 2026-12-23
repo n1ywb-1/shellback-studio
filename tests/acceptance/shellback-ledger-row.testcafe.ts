@@ -403,11 +403,53 @@ const selectedWordBox = ClientFunction(() => {
       }
     : null;
 });
+const selectedRowOutline = ClientFunction(() => {
+  const row = document.querySelector<HTMLElement>('[data-demo-row="repeat"]');
+  return row
+    ? {
+        style: getComputedStyle(row).outlineStyle,
+        width: getComputedStyle(row).outlineWidth,
+        separatorDisplay: getComputedStyle(row, '::after').display,
+      }
+    : null;
+});
 const ancestorWordHalo = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
     '[data-demo-row="definition"] .ledger-word',
   );
   return word ? getComputedStyle(word).textShadow : null;
+});
+const selectionLuminance = ClientFunction(() => {
+  const row = document.querySelector<HTMLElement>('[data-demo-row="forward"]');
+  const inner = document.querySelector<HTMLElement>(
+    '[data-demo-hunk="repeat"]',
+  );
+  const outer = document.querySelector<HTMLElement>(
+    '[data-demo-hunk="definition"]',
+  );
+  const colors = [
+    row ? getComputedStyle(row).backgroundColor : '',
+    inner
+      ? getComputedStyle(inner).getPropertyValue('--hunk-selection-surface')
+      : '',
+    outer
+      ? getComputedStyle(outer).getPropertyValue('--hunk-selection-surface')
+      : '',
+  ];
+  const luminance = [];
+  for (const color of colors) {
+    const hex = color
+      .trim()
+      .match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu);
+    const rgb = color.match(/\d+(?:\.\d+)?/gu);
+    const channels = hex
+      ? hex.slice(1).map(channel => Number.parseInt(channel, 16))
+      : (rgb ?? []).slice(0, 3).map(Number);
+    luminance.push(
+      channels[0]! * 0.2126 + channels[1]! * 0.7152 + channels[2]! * 0.0722,
+    );
+  }
+  return luminance;
 });
 const forwardGeometry = ClientFunction(() => {
   const row = document.querySelector('[data-demo-row="forward"]');
@@ -644,11 +686,18 @@ test('ROW-009 provides mobile pointer targets for atoms, words, lines, and chunk
 
 test('ROW-010 selected rows box plain draggable words only', async t => {
   const box = await selectedWordBox();
+  const outline = await selectedRowOutline();
   await t
     .expect(box?.style)
     .eql('solid')
     .expect(box?.width)
     .eql('1px')
+    .expect(outline?.style)
+    .eql('solid')
+    .expect(outline?.width)
+    .eql('2px')
+    .expect(outline?.separatorDisplay)
+    .eql('none')
     .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
     .eql('none');
 });
@@ -732,8 +781,18 @@ test('ROW-019 toggles line selection and marks ancestor hierarchy', async t => {
   const repeat = Selector('[data-demo-hunk="repeat"]');
   const forward = Selector('[data-demo-row="forward"]');
   const forwardLine = forward.find('.ledger-gutter');
+  const hierarchySelection = Selector('#hierarchy-selection');
 
   await t
+    .expect(hierarchySelection.checked)
+    .eql(false)
+    .expect(repeatRow.hasAttribute('hierarchy-selection'))
+    .notOk()
+    .expect(ancestorWordHalo())
+    .eql('none')
+    .click(hierarchySelection)
+    .expect(hierarchySelection.checked)
+    .eql(true)
     .click(forwardLine)
     .expect(forward.getAttribute('aria-selected'))
     .eql('true')
@@ -749,7 +808,13 @@ test('ROW-019 toggles line selection and marks ancestor hierarchy', async t => {
         .find('.bar-hit-target')
         .getStyleProperty('outline-style'),
     )
-    .eql('none')
+    .eql('none');
+  const hierarchy = await selectionLuminance();
+  await t
+    .expect(hierarchy[0]!)
+    .lt(hierarchy[1]!)
+    .expect(hierarchy[1]!)
+    .lt(hierarchy[2]!)
     .click(forwardLine)
     .expect(forward.getAttribute('aria-selected'))
     .eql('false')

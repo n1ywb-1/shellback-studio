@@ -14,21 +14,21 @@ const hunkStyles = css`
     min-width: 0;
   }
 
-  :host([selection-level='1']) {
-    --hunk-selection-surface: var(--shellback-color-selection-hunk-1, #c7ddef);
+  :host([hierarchy-selection][selection-level='1']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-1, #679bc6);
   }
 
-  :host([selection-level='2']) {
+  :host([hierarchy-selection][selection-level='2']) {
     --hunk-selection-surface: var(--shellback-color-selection-hunk-2, #98bfdc);
   }
 
-  :host([selection-level='3']) {
-    --hunk-selection-surface: var(--shellback-color-selection-hunk-3, #679bc6);
+  :host([hierarchy-selection][selection-level='3']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-3, #c7ddef);
   }
 
-  :host([selection-level='4']),
-  :host([selection-level='5']) {
-    --hunk-selection-surface: var(--shellback-color-selection-hunk-4, #3d77aa);
+  :host([hierarchy-selection][selection-level='4']),
+  :host([hierarchy-selection][selection-level='5']) {
+    --hunk-selection-surface: var(--shellback-color-selection-hunk-4, #e1edf8);
   }
 
   shellback-ledger-bar {
@@ -61,6 +61,9 @@ export class ShellbackLedgerHunk extends LitElement {
 
   @property({ type: Boolean, reflect: true })
   selected = false;
+
+  @property({ type: Boolean, attribute: 'hierarchy-selection', reflect: true })
+  hierarchySelection = false;
 
   @property({ attribute: false })
   selectedLevel = 0;
@@ -119,7 +122,6 @@ export class ShellbackLedgerHunk extends LitElement {
         .rail=${this.rail}
         .snapState=${this.snapState}
         .selected=${this.selected}
-        .selectedLevel=${this.selectedLevel}
         ?readonly=${this.readonly}
       ></shellback-ledger-bar>
       <div class="hunk-content">

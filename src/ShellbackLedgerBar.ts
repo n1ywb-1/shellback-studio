@@ -146,9 +146,6 @@ export class ShellbackLedgerBar extends LitElement {
   @property({ type: Boolean, reflect: true })
   selected = false;
 
-  @property({ type: Number, attribute: 'selection-level', reflect: true })
-  selectedLevel = 0;
-
   @property({ type: Boolean, reflect: true })
   readonly = false;
 
