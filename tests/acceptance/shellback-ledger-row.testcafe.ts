@@ -855,6 +855,7 @@ test('ROW-021 rail taps toggle hunk selection without selecting a row', async t 
   const rail = repeat.shadowRoot().find('.bar-hit-target');
 
   await t
+    .resizeWindow(800, 900)
     .click(rail)
     .expect(repeat.getAttribute('selected'))
     .notEql(null)
