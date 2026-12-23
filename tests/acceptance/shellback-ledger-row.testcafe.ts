@@ -539,7 +539,7 @@ test('ROW-005 exposes chunk and line targets without relying on color', async t 
     .expect(chunk?.hasThumb)
     .notOk()
     .expect(chunk?.strokeWidth)
-    .gt(3)
+    .gt(4)
     .expect(chunk?.width)
     .gte(44)
     .expect(triggerChunkDrag())
@@ -675,7 +675,7 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .expect(forward!.expressionLeft - repeat!.expressionLeft)
     .eql(0)
     .expect(definitionHandle! - definition!.left)
-    .eql(52)
+    .eql(36)
     .expect(repeatHandle! - definitionHandle!)
     .eql(44);
 });

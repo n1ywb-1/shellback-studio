@@ -17,7 +17,7 @@ const hunkStyles = css`
   shellback-ledger-bar {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 3.25rem;
+    inset-inline-start: 2.25rem;
   }
 
   .hunk-content {

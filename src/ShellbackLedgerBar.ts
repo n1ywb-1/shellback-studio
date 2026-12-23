@@ -42,8 +42,8 @@ const barStyles = css`
     top: 0.6rem;
     bottom: 0.6rem;
     left: 0.7rem;
-    width: 0.24rem;
-    min-width: 0.24rem;
+    width: 0.3rem;
+    min-width: 0.3rem;
     border-radius: 999px;
     background: currentColor;
   }
@@ -53,7 +53,7 @@ const barStyles = css`
     position: absolute;
     left: 0;
     width: 1rem;
-    height: 0.2rem;
+    height: 0.24rem;
     border-radius: 999px;
     background: currentColor;
     content: '';
