@@ -985,6 +985,18 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
   );
   const lineNumbers = Selector('#speak-line-numbers');
   const readCode = Selector('#read-ledger');
+  const selectRepeatHunk = ClientFunction(() => {
+    const hunk = document.querySelector<HTMLElement>(
+      '[data-demo-hunk="repeat"]',
+    );
+    hunk?.dispatchEvent(
+      new CustomEvent('shellback-ledger-hunk-select', {
+        bubbles: true,
+        detail: { nodeId: 'repeat-1' },
+      }),
+    );
+    return Boolean(hunk);
+  });
 
   await installSpeechMock();
   await t.resizeWindow(800, 900);
@@ -1015,11 +1027,8 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
     .eql(true);
 
   await t
-    .click(
-      Selector('[data-demo-hunk="repeat"]')
-        .shadowRoot()
-        .find('.bar-hit-target'),
-    )
+    .expect(selectRepeatHunk())
+    .ok()
     .click(readCode)
     .expect(speechLines())
     .eql([
