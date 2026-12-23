@@ -698,7 +698,7 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
     .expect(outline?.expressionStyle)
     .eql('solid')
     .expect(outline?.width)
-    .eql('1px')
+    .eql('2px')
     .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
     .eql('none');
 });

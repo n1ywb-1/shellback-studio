@@ -276,8 +276,8 @@ const rowStyles = css`
     position: relative;
     z-index: 1;
     background: var(--shellback-color-selection, #e1edf8);
-    outline: 1px solid var(--shellback-color-selection-border, #1f5c52);
-    outline-offset: -1px;
+    outline: 2px solid var(--shellback-color-selection-border, #1f5c52);
+    outline-offset: -2px;
   }
 
   shellback-ledger-row[hierarchy-selection][selected] .row-expression {
