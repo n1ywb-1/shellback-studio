@@ -265,10 +265,6 @@ const rowStyles = css`
     content: '';
   }
 
-  shellback-ledger-row:nth-child(even) {
-    background: var(--shellback-color-surface-muted, #f2ece0);
-  }
-
   shellback-ledger-row:hover {
     background: var(--shellback-color-hover, #fff8ea);
   }
