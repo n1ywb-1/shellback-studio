@@ -385,11 +385,13 @@ const chunkHandleGeometry = ClientFunction(() => {
   }
   return positions;
 });
-const snapScriptProjection = ClientFunction(() =>
-  [...document.querySelectorAll<HTMLElement>('[data-demo-row]')].map(row =>
-    row.getAttribute('aria-label'),
-  ),
-);
+const snapScriptProjection = ClientFunction(() => {
+  const lines: Array<string | null> = [];
+  for (const row of document.querySelectorAll<HTMLElement>('[data-demo-row]')) {
+    lines.push(row.getAttribute('aria-label'));
+  }
+  return lines;
+});
 const selectedWordBox = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
     '[data-demo-row="repeat"] .ledger-word',
@@ -446,7 +448,7 @@ fixture('Shellback ledger row component')
 test('ROW-001 renders semantic rows that embed controlled atoms', async t => {
   await t
     .expect(rows.count)
-    .eql(6)
+    .eql(10)
     .expect(repeatRow.getAttribute('role'))
     .eql('treeitem')
     .expect(repeatRow.getAttribute('aria-level'))
