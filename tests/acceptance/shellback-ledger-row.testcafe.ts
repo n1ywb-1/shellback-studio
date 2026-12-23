@@ -868,6 +868,13 @@ test('ROW-021 rail taps toggle hunk selection without selecting a row', async t 
         .getStyleProperty('outline-style'),
     )
     .eql('solid')
+    .expect(
+      repeat
+        .shadowRoot()
+        .find('.hunk-content')
+        .getStyleProperty('background-color'),
+    )
+    .eql('rgb(225, 237, 248)')
     .click(rail)
     .expect(repeat.getAttribute('selected'))
     .eql(null);
