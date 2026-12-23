@@ -405,11 +405,12 @@ const selectedWordBox = ClientFunction(() => {
 });
 const selectedRowOutline = ClientFunction(() => {
   const row = document.querySelector<HTMLElement>('[data-demo-row="repeat"]');
-  return row
+  const expression = row?.querySelector<HTMLElement>('.row-expression');
+  return row && expression
     ? {
-        style: getComputedStyle(row).outlineStyle,
-        width: getComputedStyle(row).outlineWidth,
-        separatorDisplay: getComputedStyle(row, '::after').display,
+        rowStyle: getComputedStyle(row).outlineStyle,
+        expressionStyle: getComputedStyle(expression).outlineStyle,
+        width: getComputedStyle(expression).outlineWidth,
       }
     : null;
 });
@@ -692,12 +693,12 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
     .eql('solid')
     .expect(box?.width)
     .eql('1px')
-    .expect(outline?.style)
+    .expect(outline?.rowStyle)
+    .eql('none')
+    .expect(outline?.expressionStyle)
     .eql('solid')
     .expect(outline?.width)
     .eql('1px')
-    .expect(outline?.separatorDisplay)
-    .eql('none')
     .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
     .eql('none');
 });
@@ -740,6 +741,10 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .eql(44)
     .expect(forward!.expressionLeft - repeat!.expressionLeft)
     .eql(0)
+    .expect(repeat!.expressionLeft)
+    .eql(repeat!.left + repeat!.width)
+    .expect(forward!.expressionLeft)
+    .eql(forward!.left + forward!.width)
     .expect(definitionHandle! - definition!.left)
     .eql(36)
     .expect(repeatHandle! - definitionHandle!)
