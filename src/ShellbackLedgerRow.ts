@@ -274,8 +274,8 @@ const rowStyles = css`
 
   shellback-ledger-row[selected] {
     background: var(--shellback-color-selection, #e1edf8);
-    outline: 2px solid var(--shellback-color-selection-border, #1f5c52);
-    outline-offset: -2px;
+    outline: 1px solid var(--shellback-color-selection-border, #1f5c52);
+    outline-offset: -1px;
   }
 
   shellback-ledger-row[selected]::after {
