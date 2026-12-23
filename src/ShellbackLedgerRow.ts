@@ -213,10 +213,19 @@ const rowStyles = css`
     grid-template-columns: 3.25rem minmax(0, 1fr);
     align-items: center;
     min-height: 3.5rem;
-    border-bottom: 1px solid var(--shellback-color-border-subtle, #ddd1bf);
     color: var(--shellback-color-ink, #231f1b);
     background: var(--shellback-color-canvas, #fbf8f1);
     outline: 0;
+  }
+
+  shellback-ledger-row::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: calc(var(--row-hunk-depth) * -2.75rem);
+    height: 1px;
+    background: var(--shellback-color-border-subtle, #ddd1bf);
+    content: '';
   }
 
   shellback-ledger-row:nth-child(even) {
@@ -250,7 +259,7 @@ const rowStyles = css`
     min-height: 2.75rem;
     margin-inline-start: calc(var(--row-hunk-depth) * -2.75rem);
     align-items: center;
-    justify-content: end;
+    justify-content: start;
     box-sizing: border-box;
     border: 0;
     border-right: 1px solid var(--shellback-color-border-subtle, #d2c6b4);
@@ -275,6 +284,12 @@ const rowStyles = css`
     color: var(--shellback-color-disabled, GrayText);
     background: var(--shellback-color-disabled-surface, #e9e2d2);
     cursor: default;
+  }
+
+  .line-number {
+    position: absolute;
+    left: calc(var(--row-hunk-depth) * -2.75rem + 0.35rem);
+    white-space: pre;
   }
 
   .row-expression {
@@ -594,6 +609,10 @@ export class ShellbackLedgerRow extends LitElement {
     this.dataset.rail = this.rail;
     this.dataset.container = String(
       this.node.kind === 'define' || this.node.kind === 'repeat',
+    );
+    this.style.setProperty(
+      '--row-hunk-depth',
+      String(this.enclosingHunkDepth()),
     );
     this.setAttribute('aria-level', String(this.depth + 1));
     this.setAttribute('aria-posinset', String(this.lineNumber));
@@ -1333,7 +1352,9 @@ export class ShellbackLedgerRow extends LitElement {
           this.startLinePointerDrag(event)}
         @keydown=${this.handleLineKeydown}
       >
-        ${String(this.lineNumber).padStart(2, '0')}
+        <span class="line-number"
+          >${String(this.lineNumber).padStart(3, ' ')}</span
+        >
       </button>
       <span class="row-expression"> ${this.renderExpression()} </span>
       ${

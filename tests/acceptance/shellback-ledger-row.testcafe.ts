@@ -247,7 +247,11 @@ const chunkRailInfo = ClientFunction(() => {
   return hitTarget
     ? {
         aria: hitTarget.getAttribute('aria-label'),
-        thumbLines: hitTarget.querySelectorAll('.bar-thumb-line').length,
+        hasThumb: Boolean(hitTarget.querySelector('.bar-thumb')),
+        strokeWidth: Number.parseFloat(
+          getComputedStyle(hitTarget.querySelector<HTMLElement>('.bar-stroke')!)
+            .width,
+        ),
         width: Math.round(hitTarget.getBoundingClientRect().width),
       }
     : null;
@@ -313,12 +317,18 @@ const lineNumberTarget = ClientFunction(() => {
   const target = document.querySelector<HTMLElement>(
     '[data-demo-row="repeat"] .ledger-gutter',
   );
+  const row = target?.closest<HTMLElement>('shellback-ledger-row');
   return target
     ? {
-        text: target.textContent?.trim(),
+        text:
+          target.querySelector<HTMLElement>('.line-number')?.textContent ??
+          target.textContent,
         align: getComputedStyle(target).justifyContent,
         width: Math.round(target.getBoundingClientRect().width),
         height: Math.round(target.getBoundingClientRect().height),
+        separatorHeight: row
+          ? getComputedStyle(row, '::after').height
+          : undefined,
       }
     : null;
 });
@@ -326,7 +336,10 @@ const lineNumberGeometry = ClientFunction(() => {
   const geometry: Array<{
     left: number;
     width: number;
+    numberLeft: number;
     expressionLeft: number;
+    separatorLeft: number;
+    separatorRight: number;
   } | null> = [];
   for (const name of ['definition', 'repeat', 'forward', 'readonly']) {
     const target = document.querySelector<HTMLElement>(
@@ -336,17 +349,41 @@ const lineNumberGeometry = ClientFunction(() => {
       `[data-demo-row="${name}"] .row-expression`,
     );
     const box = target?.getBoundingClientRect();
+    const numberBox = target
+      ?.querySelector<HTMLElement>('.line-number')
+      ?.getBoundingClientRect();
+    const row = target?.closest<HTMLElement>('shellback-ledger-row');
+    const rowBox = row?.getBoundingClientRect();
+    const separatorLeft = row
+      ? Number.parseFloat(getComputedStyle(row, '::after').left)
+      : Number.NaN;
     geometry.push(
-      box && expression
+      box && expression && numberBox && rowBox && Number.isFinite(separatorLeft)
         ? {
             left: Math.round(box.left),
             width: Math.round(box.width),
+            numberLeft: Math.round(numberBox.left),
             expressionLeft: Math.round(expression.getBoundingClientRect().left),
+            separatorLeft: Math.round(rowBox.left + separatorLeft),
+            separatorRight: Math.round(rowBox.right),
           }
         : null,
     );
   }
   return geometry;
+});
+const chunkHandleGeometry = ClientFunction(() => {
+  const positions: Array<number | null> = [];
+  for (const name of ['definition', 'repeat']) {
+    const hunk = document.querySelector<HTMLElement>(
+      `[data-demo-hunk="${name}"]`,
+    );
+    const box = hunk?.shadowRoot
+      ?.querySelector<HTMLElement>('.bar-hit-target')
+      ?.getBoundingClientRect();
+    positions.push(box ? Math.round(box.left) : null);
+  }
+  return positions;
 });
 const selectedWordBox = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
@@ -495,12 +532,14 @@ test('ROW-005 exposes chunk and line targets without relying on color', async t 
     .eql('line')
     .expect(repeatCue.getAttribute('aria-label'))
     .contains('line')
-    .expect(repeatCue.textContent)
-    .contains('02')
+    .expect(repeatCue.find('.line-number').textContent)
+    .eql('  2')
     .expect(chunk?.aria)
     .contains('chunk')
-    .expect(chunk?.thumbLines)
-    .eql(3)
+    .expect(chunk?.hasThumb)
+    .notOk()
+    .expect(chunk?.strokeWidth)
+    .gt(3)
     .expect(chunk?.width)
     .gte(44)
     .expect(triggerChunkDrag())
@@ -511,8 +550,8 @@ test('ROW-005 exposes chunk and line targets without relying on color', async t 
     .eql('line')
     .expect(forwardCue.getAttribute('aria-label'))
     .contains('line')
-    .expect(forwardCue.textContent)
-    .contains('03');
+    .expect(forwardCue.find('.line-number').textContent)
+    .eql('  3');
 });
 
 test('ROW-006 previews compatible and incompatible word targets', async t => {
@@ -575,13 +614,15 @@ test('ROW-009 provides mobile pointer targets for atoms, words, lines, and chunk
   const gutter = await lineNumberTarget();
   await t
     .expect(gutter?.text)
-    .eql('02')
+    .eql('  2')
     .expect(gutter?.align)
-    .eql('end')
+    .eql('start')
     .expect(gutter?.width)
     .gte(44)
     .expect(gutter?.height)
-    .gte(44);
+    .gte(44)
+    .expect(gutter?.separatorHeight)
+    .eql('1px');
 });
 
 test('ROW-010 selected rows box plain draggable words only', async t => {
@@ -597,7 +638,9 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
 
 test('ROW-010A line numbers fill indentation from the left margin', async t => {
   const geometry = await lineNumberGeometry();
+  const handles = await chunkHandleGeometry();
   const [definition, repeat, forward, readonly] = geometry;
+  const [definitionHandle, repeatHandle] = handles;
   await t
     .expect(definition?.left)
     .eql(repeat?.left)
@@ -605,6 +648,24 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .eql(forward?.left)
     .expect(forward?.left)
     .eql(readonly?.left)
+    .expect(definition?.numberLeft)
+    .eql(repeat?.numberLeft)
+    .expect(repeat?.numberLeft)
+    .eql(forward?.numberLeft)
+    .expect(forward?.numberLeft)
+    .eql(readonly?.numberLeft)
+    .expect(definition?.separatorLeft)
+    .eql(repeat?.separatorLeft)
+    .expect(repeat?.separatorLeft)
+    .eql(forward?.separatorLeft)
+    .expect(forward?.separatorLeft)
+    .eql(readonly?.separatorLeft)
+    .expect(definition?.separatorRight)
+    .eql(repeat?.separatorRight)
+    .expect(repeat?.separatorRight)
+    .eql(forward?.separatorRight)
+    .expect(forward?.separatorRight)
+    .eql(readonly?.separatorRight)
     .expect(repeat!.width - definition!.width)
     .eql(44)
     .expect(forward!.width - repeat!.width)
@@ -612,7 +673,11 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .expect(repeat!.expressionLeft - definition!.expressionLeft)
     .eql(44)
     .expect(forward!.expressionLeft - repeat!.expressionLeft)
-    .eql(0);
+    .eql(0)
+    .expect(definitionHandle! - definition!.left)
+    .eql(52)
+    .expect(repeatHandle! - definitionHandle!)
+    .eql(44);
 });
 
 test('ROW-011 selection does not move words or atoms', async t => {
