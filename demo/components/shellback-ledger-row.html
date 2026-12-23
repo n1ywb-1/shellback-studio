@@ -246,7 +246,7 @@
         <section class="card ledger" aria-label="Ledger row examples">
           <header class="ledger-header">
             <span>SnapScript Ledger — poly</span>
-            <span>Rows 01–06</span>
+            <span>Rows 01–10</span>
           </header>
           <div class="ledger-scroll">
             <div class="rows" role="tree" aria-label="Project rows">
@@ -280,17 +280,40 @@
                     data-demo-row="turn"
                     line-number="4"
                   ></shellback-ledger-row>
+                  <shellback-ledger-row
+                    data-demo-row="endRepeat"
+                    line-number="5"
+                  ></shellback-ledger-row>
                 </shellback-ledger-hunk>
                 <shellback-ledger-row
                   data-demo-row="say"
-                  line-number="5"
+                  line-number="6"
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="endDefinition"
+                  line-number="7"
                 ></shellback-ledger-row>
               </shellback-ledger-hunk>
-              <shellback-ledger-row
-                data-demo-row="readonly"
-                line-number="6"
-                readonly
-              ></shellback-ledger-row>
+              <shellback-ledger-hunk
+                data-demo-hunk="hat"
+                node-id="green-flag-1"
+                label="green flag"
+                rail="control"
+              >
+                <shellback-ledger-row
+                  data-demo-row="hat"
+                  line-number="8"
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="readonly"
+                  line-number="9"
+                  readonly
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="endHat"
+                  line-number="10"
+                ></shellback-ledger-row>
+              </shellback-ledger-hunk>
             </div>
           </div>
         </section>

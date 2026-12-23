@@ -105,6 +105,11 @@ Open:
 The preview binds multiple atoms to visible mock data, displays emitted events,
 and supports external property updates, validation toggling, and reset.
 
+The default SnapScript Ledger projection is backed by
+[`demo/poly.snap`](./demo/poly.snap). Its procedure, repeat, call, text
+literal, and green-flag script are validated against the authoritative
+Accessible Script PEG grammar in `snap-agent`.
+
 ## Testing
 
 Shellback uses TypeScript throughout. Mocha and Chai cover deterministic

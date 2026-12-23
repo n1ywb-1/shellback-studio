@@ -385,6 +385,11 @@ const chunkHandleGeometry = ClientFunction(() => {
   }
   return positions;
 });
+const snapScriptProjection = ClientFunction(() =>
+  [...document.querySelectorAll<HTMLElement>('[data-demo-row]')].map(row =>
+    row.getAttribute('aria-label'),
+  ),
+);
 const selectedWordBox = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
     '[data-demo-row="repeat"] .ledger-word',
@@ -678,6 +683,23 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .eql(36)
     .expect(repeatHandle! - definitionHandle!)
     .eql(44);
+});
+
+test('ROW-018 renders a complete PEG-valid SnapScript program', async t => {
+  await t
+    .expect(snapScriptProjection())
+    .eql([
+      'to poly of size with angle',
+      'repeat 4',
+      'move size steps',
+      'right 90 degrees',
+      'end',
+      'say Tortue, draw a shell! 🐢',
+      'end',
+      'when green flag clicked',
+      'poly of 80 with 90',
+      'end',
+    ]);
 });
 
 test('ROW-011 selection does not move words or atoms', async t => {
