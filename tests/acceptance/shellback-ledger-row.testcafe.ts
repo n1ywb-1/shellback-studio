@@ -457,7 +457,11 @@ test('ROW-001 renders semantic rows that embed controlled atoms', async t => {
     .eql('true')
     .expect(repeatAtomButton.innerText)
     .eql('4')
-    .expect(rows.nth(5).find('shellback-atom button').hasAttribute('disabled'))
+    .expect(
+      Selector('[data-demo-row="readonly"] shellback-atom button').hasAttribute(
+        'disabled',
+      ),
+    )
     .ok();
 });
 
@@ -696,7 +700,7 @@ test('ROW-018 renders a complete PEG-valid SnapScript program', async t => {
       'move size steps',
       'right 90 degrees',
       'end',
-      'say Tortue, draw a shell! 🐢',
+      'say text Tortue, draw a shell! 🐢 end text',
       'end',
       'when green flag clicked',
       'poly of 80 with 90',
