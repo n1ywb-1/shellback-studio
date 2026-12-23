@@ -987,6 +987,7 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
   const readCode = Selector('#read-ledger');
 
   await installSpeechMock();
+  await t.resizeWindow(800, 900);
   await t
     .expect(lineNumbers.checked)
     .eql(false)
